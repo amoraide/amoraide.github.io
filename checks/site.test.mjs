@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import axe from 'axe-core';
 import { chromium } from 'playwright';
-import { siteFiles, stage } from './stage.mjs';
+import { siteFiles, stage, version } from './stage.mjs';
 
 const origin = 'https://amoraide.github.io';
 const pages = ['/', '/about.html', '/404.html'];
@@ -92,6 +92,16 @@ test('pages load with no errors, missing files or outside requests', async (t) =
     const { page, problems } = await open(t, url);
     await page.waitForLoadState('networkidle');
     assert.deepEqual(problems, [], `problems on ${url}`);
+  }
+});
+
+test('pages ask for the current style and script', () => {
+  for (const [name, body] of files) {
+    if (!name.endsWith('.html')) continue;
+    for (const file of ['/style.css', '/theme.js']) {
+      const wanted = `"${file}?v=${version(files.get(file))}"`;
+      assert.ok(body.includes(wanted), `${name} may use an old ${file}`);
+    }
   }
 });
 
