@@ -3,7 +3,7 @@ import { cp, mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 
 export const repo = path.resolve(import.meta.dirname, '..');
-export const siteFiles = ['index.html', 'about.html', '404.html', 'style.css', 'theme.js', 'favicon.svg'];
+export const siteFiles = ['index.html', 'about.html', 'play.html', '404.html', 'style.css', 'theme.js', 'play.js', 'favicon.svg'];
 
 export async function stage(target) {
   await rm(target, { recursive: true, force: true });
