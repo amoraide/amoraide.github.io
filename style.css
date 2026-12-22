@@ -71,7 +71,7 @@ ol, ul { padding: 0; list-style: none; }
 .timeline .dates { grid-area: 1 / 1; font-variant-numeric: tabular-nums; }
 .dates, .muted { color: var(--muted); }
 
-.schools li { padding-top: 1.5rem; }
+.schools li, .projects li { padding-top: 1.5rem; }
 
 section > p { padding-top: 1.25rem; }
 
@@ -85,8 +85,11 @@ a:hover { text-decoration-thickness: 2px; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
+nav { display: flex; gap: 1.25rem; }
+nav a[aria-current] { color: var(--ink); text-decoration: none; }
+
 .links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
-.links a, .home { display: inline-block; padding: 0.6rem 0; }
+.links a, nav a, .home { display: inline-block; padding: 0.6rem 0; }
 
 .theme {
   margin-left: auto;
