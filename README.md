@@ -1,6 +1,6 @@
 # amoraide.github.io
 
-My personal site: a home page and an about page. Plain HTML and CSS, plus a small script for the light and dark button. There is no build step.
+My personal site: a home page and an about page. Plain HTML and CSS, plus a small script for the light and dark button. There is no build step; publishing only adds a version to the style and script links, so browsers never use an old copy.
 
 - `npm ci` installs the test tools. Nothing from npm is published.
 - `npm test` opens the site in Chrome and checks links, the menu, security policy, accessibility, phone layout and theme.
