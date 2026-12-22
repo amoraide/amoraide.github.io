@@ -91,7 +91,7 @@ nav a[aria-current] { color: var(--ink); text-decoration: none; }
 .links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .links a, nav a, .home { display: inline-block; padding: 0.6rem 0; }
 
-.theme, .full {
+.theme {
   margin-left: auto;
   min-height: 2.75rem;
   padding: 0 0.9rem;
@@ -103,7 +103,7 @@ nav a[aria-current] { color: var(--ink); text-decoration: none; }
   cursor: pointer;
 }
 
-.theme:hover, .full:hover { border-color: var(--muted); }
+.theme:hover { border-color: var(--muted); }
 
 footer {
   margin-top: 5rem;
@@ -112,19 +112,6 @@ footer {
   color: var(--muted);
   font-size: 0.9375rem;
 }
-
-/* The game page: a slim menu, and the game in the rest of the window. */
-.play { display: flex; flex-direction: column; max-width: none; height: 100dvh; padding: 0; }
-.play header { padding: 0.25rem 1.25rem; }
-.play main { position: relative; flex: 1; }
-.play h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.play noscript { position: absolute; inset: 40% 1.25rem auto; text-align: center; }
-.play iframe { display: block; position: absolute; width: 100%; height: 100%; border: 0; }
-.play .theme { display: none; }
-
-[data-full] nav { display: none; }
-[data-full] header { position: fixed; z-index: 1; top: 0.5rem; right: 0.5rem; padding: 0; }
-[data-full] .full { background: var(--paper); opacity: 0.8; }
 
 @media (max-width: 34rem) {
   .timeline li { grid-template-columns: 1fr; }
