@@ -10,13 +10,9 @@ import { chromium } from 'playwright';
 import { siteFiles, stage } from './stage.mjs';
 
 const origin = 'https://amoraide.github.io';
-const pages = ['/', '/about.html', '/play.html', '/404.html'];
+const pages = ['/', '/about.html', '/404.html'];
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
 const policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'";
-// Only the game page may show a frame, and only from this address.
-const policies = { '/play.html': `${policy}; frame-src 'self'` };
-// The game has its own repo and tests, so a small page stands in for it here.
-const game = '<!doctype html><html lang="en"><title>Swarm 503</title><p>The game</p></html>';
 const menu = [`${origin}/`, `${origin}/about.html`];
 const source = 'https://github.com/amoraide/amoraide.github.io';
 const links = {
@@ -24,11 +20,10 @@ const links = {
     ...menu,
     'https://www.linkedin.com/in/angeloromualdo',
     'https://github.com/amoraide',
-    `${origin}/play.html`,
+    'https://amoraide.github.io/swarm-503/',
     source,
   ],
   '/about.html': [...menu, source],
-  '/play.html': menu,
 };
 
 let dir, temporary, browser, files;
@@ -64,7 +59,6 @@ async function open(t, url, { html, ...options } = {}) {
       if (!route.request().isNavigationRequest()) problems.push(`outside request: ${route.request().url()}`);
       return route.fulfill({ contentType: 'text/html', body: '<title>outside</title>' });
     }
-    if (pathname === '/swarm-503/') return route.fulfill({ contentType: 'text/html', body: game });
     const name = pathname.endsWith('/') ? pathname + 'index.html' : pathname;
     const body = html && pathname === url ? html : files.get(name);
     if (body === undefined) {
@@ -113,7 +107,7 @@ test('links go to the right places over https', async (t) => {
 });
 
 test('outside links open one safe new tab and leave the page alone', async (t) => {
-  for (const url of ['/', '/about.html']) {
+  for (const url of Object.keys(links)) {
     const { context, page } = await open(t, url);
     let reloads = 0;
     page.on('framenavigated', () => { reloads += 1; });
@@ -150,7 +144,7 @@ test('the content policy blocks injected scripts', async (t) => {
     await page.waitForLoadState('networkidle');
     assert.equal(await page.evaluate(() => window.hacked), undefined, `injected script ran on ${url}`);
     const content = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
-    assert.equal(content, policies[url] ?? policy, `policy changed on ${url}`);
+    assert.equal(content, policy, `policy changed on ${url}`);
   }
 });
 
@@ -192,40 +186,6 @@ test('the theme follows the device, and the button overrides it', async (t) => {
   await page.getByRole('button', { name: 'Dark mode' }).click();
   await page.emulateMedia({ colorScheme: 'light' });
   assert.equal(await background(page), light, 'the page stopped following the device');
-});
-
-test('the game fills its page, and full screen can be entered and left', async (t) => {
-  for (const supported of [true, false]) {
-    const kind = supported ? 'with full screen' : 'without full screen';
-    const { page } = await open(t, '/', { viewport: { width: 390, height: 844 } });
-    if (!supported) await page.addInitScript(() => { Element.prototype.requestFullscreen = undefined; });
-    await page.getByRole('link', { name: 'Swarm 503' }).click();
-    await page.waitForURL(`${origin}/play.html`);
-    assert.equal(await page.frameLocator('iframe').locator('p').innerText(), 'The game', 'the game is not shown');
-
-    const enter = page.getByRole('button', { name: 'Full screen', exact: true });
-    const leave = page.getByRole('button', { name: 'Exit full screen' });
-    const uncovered = () => page.evaluate(() => innerHeight - document.querySelector('iframe').clientHeight);
-    const menuHeight = await uncovered();
-    assert.ok(menuHeight > 0 && menuHeight < 70, `the menu takes ${menuHeight}px`);
-
-    await enter.click();
-    await leave.waitFor();
-    await page.waitForFunction((want) => Boolean(document.fullscreenElement) === want, supported);
-    assert.equal(await uncovered(), 0, `the game does not fill the screen ${kind}`);
-    const { x } = await leave.boundingBox();
-    assert.ok(x > 300, `the exit button covers the score: it starts at ${x}px`);
-    await leave.click();
-    await enter.waitFor();
-    await page.waitForFunction(() => !document.fullscreenElement);
-    assert.equal(await uncovered(), menuHeight, `the menu does not come back ${kind}`);
-
-    if (!supported) continue;
-    await enter.click();
-    await page.waitForFunction(() => document.fullscreenElement);
-    await page.evaluate(() => document.exitFullscreen()); // what Esc or a swipe does
-    await enter.waitFor();
-  }
 });
 
 test('the page works without JavaScript', async (t) => {
