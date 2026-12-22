@@ -1,0 +1,13 @@
+{
+  "name": "amoraide.github.io",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test checks/site.test.mjs",
+    "prove": "node checks/prove.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.66.1"
+  }
+}
