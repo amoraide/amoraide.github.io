@@ -21,6 +21,7 @@ const draft = 'no draft text is left';
 const load = 'pages load with no errors, missing files or outside requests';
 const links = 'links go to the right places over https';
 const tabs = 'outside links open one safe new tab and leave the page alone';
+const menu = 'the menu moves between pages, marks the current one and keeps the theme';
 const policy = 'the content policy blocks injected scripts';
 const access = 'pages are accessible in light and dark, on phone and desktop';
 const narrow = 'nothing runs off the side of a small phone';
@@ -39,6 +40,10 @@ const breaks = [
   ['the 404 page leads nowhere', links, 'does not lead home', swap('404.html', 'href="/"', 'href="/404.html"')],
   ['a new tab can control the page', tabs, 'can control this page', swap('index.html', 'rel="noopener"', 'rel="opener"')],
   ['a link opens in the same tab', tabs, 'Timeout', swap('index.html', ' target="_blank"', '')],
+  ['the About page links elsewhere', links, 'unexpected links on /about.html', swap('about.html', '</main>', '<a href="/old.html">Old</a></main>')],
+  ['an About link opens in the same tab', tabs, 'Timeout', swap('about.html', ' target="_blank"', '')],
+  ['the menu marks the wrong page', menu, 'wrong page marked', swap('about.html', '<a href="/about.html" aria-current="page">', '<a href="/about.html">')],
+  ['a page forgets the theme', menu, 'the theme is lost', swap('about.html', /.*theme\.js.*\n/, '')],
   ['the policy is removed', policy, 'injected script ran', swap('index.html', /.*Content-Security-Policy.*\n/, '')],
   ['the policy is loosened', policy, 'injected script ran', swap('404.html', "script-src 'self'", "script-src 'self' 'unsafe-inline'")],
   ['the policy allows another site', policy, 'policy changed', swap('index.html', "img-src 'self'", "img-src 'self' https://example.com")],

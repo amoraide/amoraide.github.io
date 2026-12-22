@@ -10,14 +10,21 @@ import { chromium } from 'playwright';
 import { siteFiles, stage } from './stage.mjs';
 
 const origin = 'https://amoraide.github.io';
-const pages = ['/', '/404.html'];
+const pages = ['/', '/about.html', '/404.html'];
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
 const policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'";
-const links = [
-  'https://www.linkedin.com/in/angeloromualdo',
-  'https://github.com/amoraide',
-  'https://github.com/amoraide/amoraide.github.io',
-];
+const menu = [`${origin}/`, `${origin}/about.html`];
+const source = 'https://github.com/amoraide/amoraide.github.io';
+const links = {
+  '/': [
+    ...menu,
+    'https://www.linkedin.com/in/angeloromualdo',
+    'https://github.com/amoraide',
+    'https://amoraide.github.io/swarm-503/',
+    source,
+  ],
+  '/about.html': [...menu, source],
+};
 
 let dir, temporary, browser, files;
 
@@ -89,26 +96,44 @@ test('pages load with no errors, missing files or outside requests', async (t) =
 });
 
 test('links go to the right places over https', async (t) => {
-  const { page } = await open(t, '/');
-  const found = await page.locator('a').evaluateAll((all) => all.map((a) => a.href));
-  assert.deepEqual(found, links, 'unexpected links');
+  for (const [url, expected] of Object.entries(links)) {
+    const { page } = await open(t, url);
+    const found = await page.locator('a').evaluateAll((all) => all.map((a) => a.href));
+    assert.deepEqual(found, expected, `unexpected links on ${url}`);
+  }
   const { page: missing } = await open(t, '/404.html');
   await missing.getByRole('link').click();
   assert.equal(missing.url(), origin + '/', 'the 404 page does not lead home');
 });
 
 test('outside links open one safe new tab and leave the page alone', async (t) => {
-  const { context, page } = await open(t, '/');
-  let reloads = 0;
-  page.on('framenavigated', () => { reloads += 1; });
-  for (const link of await page.locator('a').all()) {
-    const before = context.pages().length;
-    const [tab] = await Promise.all([context.waitForEvent('page', { timeout: 5000 }), link.click()]);
-    await tab.waitForLoadState();
-    assert.equal(context.pages().length, before + 1, 'more than one tab opened');
-    assert.equal(await tab.evaluate(() => window.opener), null, 'the new tab can control this page');
+  for (const url of Object.keys(links)) {
+    const { context, page } = await open(t, url);
+    let reloads = 0;
+    page.on('framenavigated', () => { reloads += 1; });
+    const outside = await page.locator('a[href^="http"]').all();
+    assert.ok(outside.length > 0, `no outside links on ${url}`);
+    for (const link of outside) {
+      const before = context.pages().length;
+      const [tab] = await Promise.all([context.waitForEvent('page', { timeout: 5000 }), link.click()]);
+      await tab.waitForLoadState();
+      assert.equal(context.pages().length, before + 1, 'more than one tab opened');
+      assert.equal(await tab.evaluate(() => window.opener), null, 'the new tab can control this page');
+    }
+    assert.equal(reloads, 0, 'the page reloaded');
   }
-  assert.equal(reloads, 0, 'the page reloaded');
+});
+
+test('the menu moves between pages, marks the current one and keeps the theme', async (t) => {
+  const { page } = await open(t, '/', { colorScheme: 'light' });
+  await page.getByRole('button', { name: 'Dark mode' }).click();
+  const dark = await background(page);
+  for (const [name, url] of [['About', '/about.html'], ['Home', '/']]) {
+    await page.getByRole('navigation').getByRole('link', { name }).click();
+    await page.waitForURL(origin + url);
+    assert.deepEqual(await page.locator('[aria-current="page"]').allInnerTexts(), [name], `wrong page marked on ${url}`);
+    assert.equal(await background(page), dark, `the theme is lost on ${url}`);
+  }
 });
 
 test('the content policy blocks injected scripts', async (t) => {
