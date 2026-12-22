@@ -1,0 +1,61 @@
+name: Check and publish
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Weakening a check means changing this list too, where it is easy to spot.
+      - name: The checks are the reviewed ones
+        run: |
+          shasum -a 256 -c <<'EOF'
+          273bb47d940c6e9d3996c3a01da869077e92d584539867cc6bf3aec86f36f871  checks/site.test.mjs
+          3999908ca8fa7728a1f3e3f0f67f6f76ab0bc587d0d2bb783cfe8d16480fa0d9  checks/prove.mjs
+          83c3299256a6c532d0dd6097c39659705092b9c3bca48a3b2b7591d7048d35f4  checks/stage.mjs
+          295e752157d6059fd36e6388387343f37f900a9ac1402e3d849fbb0ac5fdcca7  package.json
+          894a7544ba83907dfe48d81c39dad5468cf0a281933ae27ef5d9c4a3b199e7c3  package-lock.json
+          EOF
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: node checks/stage.mjs
+      - run: npm test
+        env:
+          SITE_DIR: _site
+      - run: npm run prove
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.event_name == 'push'
+        with:
+          path: _site
+
+  publish:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

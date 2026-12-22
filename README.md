@@ -1,0 +1,9 @@
+# amoraide.github.io
+
+My personal page. Plain HTML and CSS, plus a small script for the light and dark button. There is no build step.
+
+- `npm ci` installs the test tools. Nothing from npm is published.
+- `npm test` opens the site in Chrome and checks links, security policy, accessibility, phone layout and theme.
+- `npm run prove` breaks copies of the site on purpose and confirms that the checks notice.
+
+A push to `master` publishes the site if both pass. After changing a file in `checks/`, `package.json` or `package-lock.json`, update its hash in `.github/workflows/pages.yml` (`shasum -a 256 <file>`).
