@@ -25,6 +25,7 @@ const menu = 'the menu moves between pages, marks the current one and keeps the 
 const policy = 'the content policy blocks injected scripts';
 const access = 'pages are accessible in light and dark, on phone and desktop';
 const narrow = 'nothing runs off the side of a small phone';
+const play = 'the game fills its page, and full screen can be entered and left';
 const theme = 'the theme follows the device, and the button overrides it';
 const noScript = 'the page works without JavaScript';
 
@@ -47,6 +48,12 @@ const breaks = [
   ['the policy is removed', policy, 'injected script ran', swap('index.html', /.*Content-Security-Policy.*\n/, '')],
   ['the policy is loosened', policy, 'injected script ran', swap('404.html', "script-src 'self'", "script-src 'self' 'unsafe-inline'")],
   ['the policy allows another site', policy, 'policy changed', swap('index.html', "img-src 'self'", "img-src 'self' https://example.com")],
+  ['the game page allows another site', policy, 'policy changed on /play.html', swap('play.html', "frame-src 'self'", "frame-src 'self' https://example.com")],
+  ['the game is blocked', play, 'the game is not shown', swap('play.html', "; frame-src 'self'", '')],
+  ['full screen needs browser support', play, 'Exit full screen', swap('play.js', 'show(full);', 'if (root.requestFullscreen) show(full);')],
+  ['leaving with Esc leaves the wrong button', play, 'Timeout', swap('play.js', "'fullscreenchange'", "'never'")],
+  ['the exit button is wide', play, 'covers the score', swap('play.js', "'Exit' :", "'Exit full screen' :")],
+  ['the exit button does nothing', play, 'Timeout', swap('play.js', 'document.exitFullscreen()', 'void 0')],
   ['light text is too faint', access, 'color-contrast', swap('style.css', '#566067', '#b5bcc0')],
   ['dark text is too faint', access, 'color-contrast', swap('style.css', '#9aa5ab', '#454c50')],
   ['the page language is missing', access, 'html-has-lang', swap('index.html', ' lang="en"', '')],
