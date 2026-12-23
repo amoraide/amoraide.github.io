@@ -206,7 +206,7 @@ test('nothing runs off the side of a small phone', async (t) => {
 });
 
 const background = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-const textSize = (page) => page.locator('.intro').evaluate((intro) => Number.parseFloat(getComputedStyle(intro).fontSize));
+const textSize = (page, part = '.intro') => page.locator(part).evaluate((one) => Number.parseFloat(getComputedStyle(one).fontSize));
 
 async function choose(page, name) {
   await page.getByRole('button', { name: 'Settings' }).click();
@@ -230,14 +230,20 @@ test('the theme follows the device, and the settings override it', async (t) => 
 });
 
 test('each text size is bigger than the one before, and is remembered', async (t) => {
-  const { page } = await open(t, '/');
+  const { page } = await open(t, '/', { viewport: { width: 390, height: 844 } });
   const normal = await textSize(page);
+  const heading = await textSize(page, 'h1');
   let last = 0;
   for (const name of ['Extra small', 'Small', 'Normal', 'Large', 'Extra large']) {
     await choose(page, name);
     const size = await textSize(page);
     assert.ok(size > last, `${name} is not bigger than the size before it`);
     last = size;
+    if (name !== 'Extra small') continue;
+    assert.ok(size <= normal * 0.8, 'Extra small is hardly smaller than normal');
+    assert.ok(await textSize(page, 'h1') <= heading * 0.8, 'the heading ignores the text size');
+    const button = await page.getByRole('button', { name: 'Settings' }).boundingBox();
+    assert.ok(button.height >= 44, 'the button is hard to tap with small text');
   }
   await page.goto(`${origin}/about.html`);
   await page.getByRole('button', { name: 'Settings' }).click();

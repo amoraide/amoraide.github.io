@@ -1,5 +1,11 @@
 :root {
   color-scheme: light dark;
+  /* Stops iPhones from enlarging small text on their own. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* A percentage keeps the browser's own text setting. */
+  --scale: 1;
+  font-size: calc(100% * var(--scale));
   --paper: light-dark(#fafbfb, #121618);
   --ink: light-dark(#171b1e, #e6e9ea);
   --muted: light-dark(#566067, #9aa5ab);
@@ -12,21 +18,21 @@
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 
-/* Every size is in rem, so this scales the whole page. Percentages keep the browser's own text setting. */
+/* The text size setting. Sizes are in rem, or multiplied by this, so the whole page scales. */
 :root[data-text-size="extra-small"] {
-  font-size: 85%;
+  --scale: 0.75;
 }
 
 :root[data-text-size="small"] {
-  font-size: 92.5%;
+  --scale: 0.875;
 }
 
 :root[data-text-size="large"] {
-  font-size: 115%;
+  --scale: 1.15;
 }
 
 :root[data-text-size="extra-large"] {
-  font-size: 130%;
+  --scale: 1.3;
 }
 
 * { box-sizing: border-box; }
@@ -47,14 +53,14 @@ header {
   flex-wrap: wrap;
   align-items: center;
   gap: 0 1rem;
-  min-height: 2.75rem;
+  min-height: max(2.75rem, 44px);
 }
 
 h1, h2, h3, p, ul, ol { margin: 0; }
 
 h1 {
-  margin-top: clamp(3rem, 12vw, 6rem);
-  font: 600 clamp(2.5rem, 9vw, 4rem)/1.05 var(--serif);
+  margin-top: clamp(3rem, 12vw * var(--scale), 6rem);
+  font: 600 clamp(2.5rem, 9vw * var(--scale), 4rem)/1.05 var(--serif);
   letter-spacing: -0.02em;
 }
 
@@ -110,7 +116,7 @@ nav a[aria-current] { color: var(--ink); text-decoration: none; }
 .links a, nav a, .home { display: inline-block; padding: 0.6rem 0; }
 
 .theme, .settings .button {
-  min-height: 2.75rem;
+  min-height: max(2.75rem, 44px);
   padding: 0 0.9rem;
   border: 1px solid var(--line);
   border-radius: 0.4rem;
@@ -163,7 +169,7 @@ nav a[aria-current] { color: var(--ink); text-decoration: none; }
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 2.5rem;
+  min-height: max(2.5rem, 40px);
   cursor: pointer;
 }
 
