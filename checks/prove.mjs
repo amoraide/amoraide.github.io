@@ -20,6 +20,7 @@ const files = 'only the expected files are published';
 const draft = 'no draft text is left';
 const load = 'pages load with no errors, missing files or outside requests';
 const fresh = 'pages ask for the current style and script';
+const preview = 'shared links have a preview';
 const links = 'links go to the right places over https';
 const tabs = 'outside links open one safe new tab and leave the page alone';
 const menu = 'the menu moves between pages, marks the current one and keeps the theme';
@@ -39,6 +40,9 @@ const breaks = [
   ['an outside tracker is added', load, 'problems on /', swap('index.html', '</main>', '<img alt="" src="https://example.com/t.gif"></main>')],
   ['the style changes but its version does not', fresh, 'may use an old /style.css', append('style.css', '/* new */')],
   ['a page asks for the script without a version', fresh, '/about.html may use an old /theme.js', swap('about.html', /theme\.js\?v=\w+/, 'theme.js')],
+  ['the preview words are missing', preview, 'no preview words on /about.html', swap('about.html', /.*og:title.*\n/, '')],
+  ['the preview points to a missing picture', preview, 'is not published', swap('index.html', '/preview.png', '/old.png')],
+  ['the preview picture has the wrong size', preview, 'wrong size', (dir) => writeFile(path.join(dir, 'preview.png'), Buffer.alloc(24))],
   ['a link uses http', links, 'unexpected links', swap('index.html', 'https://github.com/amoraide"', 'http://github.com/amoraide"')],
   ['the 404 page leads nowhere', links, 'does not lead home', swap('404.html', 'href="/"', 'href="/404.html"')],
   ['a new tab can control the page', tabs, 'can control this page', swap('index.html', 'rel="noopener"', 'rel="opener"')],
