@@ -105,6 +105,20 @@ test('pages ask for the current style and script', () => {
   }
 });
 
+test('shared links have a preview', async (t) => {
+  for (const url of Object.keys(links)) {
+    const { page } = await open(t, url);
+    const tags = await page.locator('meta[property^="og:"]').evaluateAll((all) => Object.fromEntries(all.map((tag) => [tag.getAttribute('property'), tag.content])));
+    assert.ok(tags['og:title'] && tags['og:description'], `no preview words on ${url}`);
+    assert.equal(tags['og:url'], origin + url, `the preview of ${url} is for another page`);
+    assert.ok(tags['og:image']?.startsWith(`${origin}/`), `no preview picture on ${url}`);
+    const picture = files.get(tags['og:image'].slice(origin.length));
+    assert.ok(picture, `the preview picture of ${url} is not published`);
+    // A PNG holds its width and height at bytes 16 and 20.
+    assert.deepEqual([picture.readUInt32BE(16), picture.readUInt32BE(20)], [1200, 630], 'the preview picture has the wrong size');
+  }
+});
+
 test('links go to the right places over https', async (t) => {
   for (const [url, expected] of Object.entries(links)) {
     const { page } = await open(t, url);

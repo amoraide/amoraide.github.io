@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test checks/site.test.mjs",
-    "prove": "node checks/prove.mjs"
+    "prove": "node checks/prove.mjs",
+    "preview": "node tools/preview.mjs"
   },
   "devDependencies": {
     "axe-core": "4.14.1",
