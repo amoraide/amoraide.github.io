@@ -12,7 +12,23 @@
 .timeline .dates { grid-area: 1 / 1; font-variant-numeric: tabular-nums; }
 .dates { color: var(--muted); }
 
-.schools li, .projects li { padding-top: 1.5rem; }
+.schools li { padding-top: 1.5rem; }
+
+/* Cards, two to a row where there is room. The link covers all of its card. */
+.projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+.projects li { position: relative; overflow: hidden; padding-bottom: 1.25rem; border: 1px solid var(--line); border-radius: calc(2 * var(--radius)); }
+.projects li > * { margin-inline: 1.25rem; }
+.projects img { display: block; width: 100%; height: auto; margin: 0 0 1rem; border-bottom: 1px solid var(--line); }
+.projects a { color: var(--ink); font: 600 1.25rem / 1.3 var(--serif); text-decoration: none; }
+.projects a::after { content: ""; position: absolute; inset: 0; }
+.projects a:focus-visible { outline: none; }
+.projects li:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.projects li:hover { border-color: var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="less"]) .projects li { transition: transform 0.2s, box-shadow 0.2s; }
+  :root:not([data-motion="less"]) .projects li:hover { transform: translateY(-3px); box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.12); }
+}
 
 section > p { padding-top: 1.25rem; }
 
