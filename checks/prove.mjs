@@ -29,6 +29,7 @@ const access = 'pages are accessible in light and dark, on phone and desktop';
 const narrow = 'nothing runs off the side of a small phone';
 const theme = 'the theme follows the device, and the settings override it';
 const size = 'each text size is bigger than the one before, and is remembered';
+const color = 'a chosen color and more contrast are used and remembered';
 const keyboard = 'the settings work from the keyboard';
 const elsewhere = 'an open page picks up a setting changed elsewhere';
 const print = 'dark pages print as dark text on white, without buttons';
@@ -71,6 +72,9 @@ const breaks = [
   ['Extra small is hardly smaller', size, 'hardly smaller', swap('design-system.css', /("extra-small"\] \{\s*--scale: )[\d.]+/, (_, start) => `${start}0.85`)],
   ['the heading ignores the text size', size, 'heading ignores', swap('design-system.css', /(font: 600 clamp\([^;]*?vw) \* var\(--scale\)/, '$1')],
   ['buttons shrink with the text', size, 'hard to tap', swap('design-system.css', /--tap: [^;]+/, '--tap: 2.75rem')],
+  ['a color does nothing', color, 'two colors look the same', swap('design-system.css', ':root[data-color="teal"]', ':root[data-color="x"]')],
+  ['the color is not saved', color, 'color is forgotten', swap('theme.js', 'localStorage.setItem(setting.name, value)', 'void value')],
+  ['more contrast does nothing', color, 'contrast changes nothing', swap('design-system.css', ':root[data-contrast="more"]', ':root[data-contrast="x"]')],
   ['a text size is not saved', size, 'text size is forgotten', swap('theme.js', 'localStorage.setItem(setting.name, value)', 'void value')],
   ['big text is too wide for a phone', narrow, 'too wide with Extra large', swap('design-system.css', /("extra-large"\] \{\s*--scale: )[\d.]+/, (_, start) => `${start}4`)],
   ['the settings cover their button', narrow, 'cover their button', swap('design-system.css', /top: calc\(anchor\(bottom\)[^;]*;/, '')],
