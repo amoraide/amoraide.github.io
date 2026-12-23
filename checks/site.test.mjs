@@ -151,7 +151,7 @@ test('outside links open one safe new tab and leave the page alone', async (t) =
 
 test('the menu moves between pages, marks the current one and keeps the theme', async (t) => {
   const { page } = await open(t, '/', { colorScheme: 'light' });
-  await page.getByRole('button', { name: 'Dark mode' }).click();
+  await choose(page, 'Dark');
   const dark = await background(page);
   for (const [name, url] of [['About', '/about.html'], ['Home', '/']]) {
     await page.getByRole('navigation').getByRole('link', { name }).click();
@@ -178,6 +178,9 @@ test('pages are accessible in light and dark, on phone and desktop', async (t) =
     for (const colorScheme of ['light', 'dark']) {
       for (const width of [320, 1280]) {
         const { page } = await open(t, url, { colorScheme, viewport: { width, height: 800 } });
+        // Checked with the settings open and the biggest text, where most can go wrong.
+        await page.getByRole('button', { name: 'Settings' }).click();
+        await page.getByRole('radio', { name: 'Extra large' }).check();
         await page.evaluate(axe.source);
         const { violations } = await page.evaluate(() => window.axe.run());
         const found = violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`);
@@ -190,27 +193,96 @@ test('pages are accessible in light and dark, on phone and desktop', async (t) =
 test('nothing runs off the side of a small phone', async (t) => {
   for (const url of pages) {
     const { page } = await open(t, url, { viewport: { width: 320, height: 640 } });
-    const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    assert.ok(extra <= 0, `${url} is ${extra}px too wide`);
+    for (const size of ['Normal', 'Extra large']) {
+      await choose(page, size);
+      const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.ok(extra <= 0, `${url} is ${extra}px too wide with ${size} text`);
+    }
+    const button = page.getByRole('button', { name: 'Settings' });
+    await button.click();
+    const [above, panel] = [await button.boundingBox(), await page.getByRole('dialog').boundingBox()];
+    assert.ok(panel.y >= above.y + above.height, `the settings cover their button on ${url}`);
   }
 });
 
 const background = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+const textSize = (page) => page.locator('.intro').evaluate((intro) => Number.parseFloat(getComputedStyle(intro).fontSize));
 
-test('the theme follows the device, and the button overrides it', async (t) => {
+async function choose(page, name) {
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('radio', { name, exact: true }).check();
+  await page.getByRole('button', { name: 'Done' }).click();
+}
+
+test('the theme follows the device, and the settings override it', async (t) => {
   const { page } = await open(t, '/', { colorScheme: 'light' });
   const light = await background(page);
   await page.emulateMedia({ colorScheme: 'dark' });
   assert.notEqual(await background(page), light, 'the page ignores the device setting');
 
-  await page.getByRole('button', { name: 'Light mode' }).click();
-  assert.equal(await background(page), light, 'the button does not change the theme');
+  await choose(page, 'Light');
+  assert.equal(await background(page), light, 'the setting does not change the theme');
   await page.reload();
   assert.equal(await background(page), light, 'the choice is lost on reload');
 
-  await page.getByRole('button', { name: 'Dark mode' }).click();
-  await page.emulateMedia({ colorScheme: 'light' });
-  assert.equal(await background(page), light, 'the page stopped following the device');
+  await choose(page, 'Same as device');
+  assert.notEqual(await background(page), light, 'the page stopped following the device');
+});
+
+test('each text size is bigger than the one before, and is remembered', async (t) => {
+  const { page } = await open(t, '/');
+  const normal = await textSize(page);
+  let last = 0;
+  for (const name of ['Extra small', 'Small', 'Normal', 'Large', 'Extra large']) {
+    await choose(page, name);
+    const size = await textSize(page);
+    assert.ok(size > last, `${name} is not bigger than the size before it`);
+    last = size;
+  }
+  await page.goto(`${origin}/about.html`);
+  await page.getByRole('button', { name: 'Settings' }).click();
+  assert.ok(await page.getByRole('radio', { name: 'Extra large' }).isChecked(), 'the text size is forgotten');
+  await page.getByRole('button', { name: 'Done' }).click();
+  await choose(page, 'Normal');
+  await page.goto(`${origin}/`);
+  assert.equal(await textSize(page), normal, 'normal is not the size a new visitor gets');
+});
+
+test('the settings work from the keyboard', async (t) => {
+  const { page } = await open(t, '/');
+  const button = page.getByRole('button', { name: 'Settings' });
+  const panel = page.getByRole('dialog', { name: 'Settings' });
+  await button.press('Enter');
+  assert.ok(await panel.isVisible(), 'the settings do not open');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('ArrowDown');
+  assert.ok(await page.getByRole('radio', { name: 'Light', exact: true }).isChecked(), 'the arrow keys do not choose');
+  await page.keyboard.press('Escape');
+  assert.ok(await panel.isHidden(), 'Escape does not close the settings');
+  assert.ok(await button.evaluate((one) => one === document.activeElement), 'the keyboard focus is lost');
+});
+
+test('an open page picks up a setting changed elsewhere', async (t) => {
+  const { context, page } = await open(t, '/', { colorScheme: 'light' });
+  const other = await context.newPage();
+  await other.goto(`${origin}/about.html`);
+  await choose(other, 'Dark');
+  await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark', null, { timeout: 2000 });
+  // Chrome under test does not keep pages for Back, so this sends the event a kept page gets.
+  await page.evaluate(() => {
+    localStorage.setItem('theme', 'light');
+    dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+  });
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), 'light', 'Back shows the old theme');
+  assert.ok(await page.locator('[value="light"]').isChecked(), 'the settings show the old choice');
+});
+
+test('dark pages print as dark text on white, without buttons', async (t) => {
+  const { page } = await open(t, '/', { colorScheme: 'dark' });
+  await choose(page, 'Dark');
+  await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).color), 'rgb(23, 27, 30)', 'the printed text is pale');
+  assert.ok(await page.locator('header').isHidden(), 'the menu is printed');
 });
 
 test('the page works without JavaScript', async (t) => {

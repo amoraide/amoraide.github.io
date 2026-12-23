@@ -27,7 +27,11 @@ const menu = 'the menu moves between pages, marks the current one and keeps the 
 const policy = 'the content policy blocks injected scripts';
 const access = 'pages are accessible in light and dark, on phone and desktop';
 const narrow = 'nothing runs off the side of a small phone';
-const theme = 'the theme follows the device, and the button overrides it';
+const theme = 'the theme follows the device, and the settings override it';
+const size = 'each text size is bigger than the one before, and is remembered';
+const keyboard = 'the settings work from the keyboard';
+const elsewhere = 'an open page picks up a setting changed elsewhere';
+const print = 'dark pages print as dark text on white, without buttons';
 const noScript = 'the page works without JavaScript';
 
 // [what is broken, check that must catch it, words its message must contain, the break]
@@ -59,9 +63,18 @@ const breaks = [
   ['the page language is missing', access, 'html-has-lang', swap('index.html', ' lang="en"', '')],
   ['content is too wide for a phone', narrow, 'too wide', swap('style.css', 'max-width: 46rem', 'min-width: 46rem')],
   ['dark mode is gone', theme, 'ignores the device setting', swap('style.css', 'color-scheme: light dark', 'color-scheme: light')],
-  ['the button does nothing', theme, 'does not change the theme', swap('style.css', ':root[data-theme="light"]', ':root[data-theme="x"]')],
-  ['the choice is not saved', theme, 'lost on reload', swap('theme.js', "localStorage.setItem('theme', theme)", 'void theme')],
-  ['the device is not followed again', theme, 'stopped following', swap('theme.js', 'delete root.dataset.theme;', 'root.dataset.theme = next;')],
+  ['the theme setting does nothing', theme, 'does not change the theme', swap('style.css', ':root[data-theme="light"]', ':root[data-theme="x"]')],
+  ['the choice is not saved', theme, 'lost on reload', swap('theme.js', 'localStorage.setItem(setting.name, value)', 'void value')],
+  ['the device is not followed again', theme, 'stopped following', swap('theme.js', 'else root.removeAttribute(`data-${name}`);', '')],
+  ['a text size does nothing', size, 'Large is not bigger', swap('style.css', 'font-size: 115%', 'font-size: 100%')],
+  ['a text size is not saved', size, 'text size is forgotten', swap('theme.js', 'localStorage.setItem(setting.name, value)', 'void value')],
+  ['big text is too wide for a phone', narrow, 'too wide with Extra large', swap('style.css', 'font-size: 130%', 'font-size: 400%')],
+  ['the settings cover their button', narrow, 'cover their button', swap('style.css', 'top: calc(anchor(bottom) + 0.5rem);', '')],
+  ['the settings do not open', keyboard, 'do not open', swap('theme.js', 'open.popoverTargetElement = panel;', '')],
+  ['Escape does not close the settings', keyboard, 'Escape does not close', swap('theme.js', "popover: 'auto'", "popover: 'manual'")],
+  ['Back shows the old theme', elsewhere, 'Back shows the old theme', swap('theme.js', 'event.persisted && refresh()', 'event')],
+  ['another tab is ignored', elsewhere, 'Timeout', swap('theme.js', "addEventListener('storage', refresh);", '')],
+  ['dark pages print pale text', print, 'text is pale', swap('style.css', '@media print', '@media speech')],
   ['a dead button shows without JavaScript', noScript, 'does nothing is shown', swap('index.html', '<header>', '<header><button>Dark mode</button>')],
 ];
 
