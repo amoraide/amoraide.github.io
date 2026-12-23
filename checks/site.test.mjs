@@ -218,6 +218,21 @@ test('the bar stays at the top, except where it would take too much room', async
   }
 });
 
+test('the timeline runs from newest to oldest', async (t) => {
+  const { page } = await open(t, '/about.html');
+  const chapters = await page.locator('.chapter').evaluateAll((all) =>
+    all.map((one) => [one.querySelector('h3 + p'), ...one.querySelectorAll('.dates')].map((dates) => dates.textContent.match(/\d{4}|now/g))),
+  );
+  assert.ok(chapters.length > 1, 'the timeline has no chapters');
+  const year = (text) => (text === 'now' ? Infinity : Number(text));
+  const starts = chapters.flatMap(([, ...entries]) => entries.map(([start]) => year(start)));
+  assert.deepEqual(starts, starts.toSorted((a, b) => b - a), 'an entry is out of order');
+  for (const [period, ...entries] of chapters) {
+    const years = entries.flat().map(year);
+    assert.deepEqual(period.map(year), [Math.min(...years), Math.max(...years)], 'the years of a chapter do not match its entries');
+  }
+});
+
 test('nothing moves with less motion', async (t) => {
   const moves = (page) => page.locator('.projects li').first().evaluate((one) => getComputedStyle(one).transitionDuration !== '0s');
   const { page } = await open(t, '/');
@@ -228,6 +243,17 @@ test('nothing moves with less motion', async (t) => {
   const { page: quiet } = await open(t, '/', { reducedMotion: 'reduce' });
   assert.equal(await quiet.locator('.bugs').isVisible(), false, 'the bugs ignore the device setting');
   assert.equal(await moves(quiet), false, 'the device setting is ignored');
+
+  // The ribbon, the big ring, and the branch and ring of an entry.
+  const parts = [['.chapter', '::before'], ['.chapter-head svg', null], ['.chapter > ol > li', '::before'], ['.chapter > ol > li', '::after']];
+  const moving = (page) =>
+    page.evaluate((parts) => parts.filter(([name, part]) => getComputedStyle(document.querySelector(name), part).animationName !== 'none').length, parts);
+  const { page: about } = await open(t, '/about.html');
+  assert.equal(await moving(about), parts.length, 'the timeline never moves');
+  await choose(about, 'Less');
+  assert.equal(await moving(about), 0, 'the timeline ignores the setting');
+  const { page: quietAbout } = await open(t, '/about.html', { reducedMotion: 'reduce' });
+  assert.equal(await moving(quietAbout), 0, 'the timeline ignores the device setting');
 });
 
 // Picks the bug closest to the middle of a phone, and a place just to its left: [bug, x, y].
