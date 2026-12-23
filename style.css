@@ -30,6 +30,14 @@
   :root:not([data-motion="less"]) .projects li:hover { transform: translateY(-3px); box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.12); }
 }
 
+/* The bugs of bugs.js, in the colors of the game. They are behind everything and take no clicks. */
+.bugs { position: absolute; z-index: -1; top: 0; left: 0; overflow: hidden; pointer-events: none; }
+.bugs[hidden] { display: none; }
+.bugs .fast { fill: light-dark(#9c7c00, #d6c02c); }
+.bugs .tough { fill: light-dark(#3f7fd0, #3a8ff0); }
+.bugs .splitter { fill: light-dark(#5138b7, #a866f5); fill-rule: evenodd; }
+@media print { .bugs { display: none; } }
+
 section > p { padding-top: 1.25rem; }
 
 .links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
