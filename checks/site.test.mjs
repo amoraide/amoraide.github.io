@@ -256,12 +256,16 @@ test('nothing moves with less motion', async (t) => {
   assert.equal(await moving(quietAbout), 0, 'the timeline ignores the device setting');
 });
 
-// Picks the bug closest to the middle of a phone, and a place just to its left: [bug, x, y].
+// Picks the bug closest to the middle of a phone, and a place just beside it: [bug, x, y].
+// The place is on the side of the nearer edge. From the other side, the bug can bounce off that edge and come back.
 const besideBug = (page, gap) =>
   page.locator('.bugs path').evaluateAll(
     (all, gap) =>
       all
-        .map((bug, index) => [index, bug.transform.baseVal[0].matrix.e - gap, bug.transform.baseVal[0].matrix.f])
+        .map((bug, index) => {
+          const { e: x, f: y } = bug.transform.baseVal[0].matrix;
+          return [index, x < 195 ? x - gap : x + gap, y];
+        })
         .sort((a, b) => Math.hypot(a[1] - 195, a[2] - 180) - Math.hypot(b[1] - 195, b[2] - 180))[0],
     gap,
   );
