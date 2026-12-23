@@ -34,6 +34,7 @@ const elsewhere = 'an open page picks up a setting changed elsewhere';
 const print = 'dark pages print as dark text on white, without buttons';
 const noScript = 'the page works without JavaScript';
 
+// The shared styles change from outside this repo, so their breaks match names, not exact colors or sizes.
 // [what is broken, check that must catch it, words its message must contain, the break]
 const breaks = [
   ['old school data comes back', files, 'unexpected published files', append('school.xml', '<school/>')],
@@ -58,26 +59,26 @@ const breaks = [
   ['the policy is removed', policy, 'injected script ran', swap('index.html', /.*Content-Security-Policy.*\n/, '')],
   ['the policy is loosened', policy, 'injected script ran', swap('404.html', "script-src 'self'", "script-src 'self' 'unsafe-inline'")],
   ['the policy allows another site', policy, 'policy changed', swap('index.html', "img-src 'self'", "img-src 'self' https://example.com")],
-  ['light text is too faint', access, 'color-contrast', swap('style.css', '#566067', '#b5bcc0')],
-  ['dark text is too faint', access, 'color-contrast', swap('style.css', '#9aa5ab', '#454c50')],
+  ['light text is too faint', access, 'color-contrast', swap('design-system.css', /(--muted: light-dark\()#\w+/, '$1#b5bcc0')],
+  ['dark text is too faint', access, 'color-contrast', swap('design-system.css', /(--muted: light-dark\(#\w+, )#\w+/, '$1#454c50')],
   ['the page language is missing', access, 'html-has-lang', swap('index.html', ' lang="en"', '')],
-  ['content is too wide for a phone', narrow, 'too wide', swap('style.css', 'max-width: 46rem', 'min-width: 46rem')],
-  ['dark mode is gone', theme, 'ignores the device setting', swap('style.css', 'color-scheme: light dark', 'color-scheme: light')],
-  ['the theme setting does nothing', theme, 'does not change the theme', swap('style.css', ':root[data-theme="light"]', ':root[data-theme="x"]')],
+  ['content is too wide for a phone', narrow, 'too wide', swap('design-system.css', 'max-width: var(--page)', 'min-width: 46rem')],
+  ['dark mode is gone', theme, 'ignores the device setting', swap('design-system.css', 'color-scheme: light dark', 'color-scheme: light')],
+  ['the theme setting does nothing', theme, 'does not change the theme', swap('design-system.css', ':root[data-theme="light"]', ':root[data-theme="x"]')],
   ['the choice is not saved', theme, 'lost on reload', swap('theme.js', 'localStorage.setItem(setting.name, value)', 'void value')],
   ['the device is not followed again', theme, 'stopped following', swap('theme.js', 'else root.removeAttribute(`data-${name}`);', '')],
-  ['a text size does nothing', size, 'Large is not bigger', swap('style.css', '--scale: 1.15', '--scale: 1')],
-  ['Extra small is hardly smaller', size, 'hardly smaller', swap('style.css', '--scale: 0.75', '--scale: 0.85')],
-  ['the heading ignores the text size', size, 'heading ignores', swap('style.css', '9vw * var(--scale)', '9vw')],
-  ['buttons shrink with the text', size, 'hard to tap', swap('style.css', /max\(2\.75rem, 44px\)/g, '2.75rem')],
+  ['a text size does nothing', size, 'Large is not bigger', swap('design-system.css', /("large"\] \{\s*--scale: )[\d.]+/, (_, start) => `${start}1`)],
+  ['Extra small is hardly smaller', size, 'hardly smaller', swap('design-system.css', /("extra-small"\] \{\s*--scale: )[\d.]+/, (_, start) => `${start}0.85`)],
+  ['the heading ignores the text size', size, 'heading ignores', swap('design-system.css', /(font: 600 clamp\([^;]*?vw) \* var\(--scale\)/, '$1')],
+  ['buttons shrink with the text', size, 'hard to tap', swap('design-system.css', /--tap: [^;]+/, '--tap: 2.75rem')],
   ['a text size is not saved', size, 'text size is forgotten', swap('theme.js', 'localStorage.setItem(setting.name, value)', 'void value')],
-  ['big text is too wide for a phone', narrow, 'too wide with Extra large', swap('style.css', '--scale: 1.3', '--scale: 4')],
-  ['the settings cover their button', narrow, 'cover their button', swap('style.css', 'top: calc(anchor(bottom) + 0.5rem);', '')],
+  ['big text is too wide for a phone', narrow, 'too wide with Extra large', swap('design-system.css', /("extra-large"\] \{\s*--scale: )[\d.]+/, (_, start) => `${start}4`)],
+  ['the settings cover their button', narrow, 'cover their button', swap('design-system.css', /top: calc\(anchor\(bottom\)[^;]*;/, '')],
   ['the settings do not open', keyboard, 'do not open', swap('theme.js', 'open.popoverTargetElement = panel;', '')],
   ['Escape does not close the settings', keyboard, 'Escape does not close', swap('theme.js', "popover: 'auto'", "popover: 'manual'")],
   ['Back shows the old theme', elsewhere, 'Back shows the old theme', swap('theme.js', 'event.persisted && refresh()', 'event')],
   ['another tab is ignored', elsewhere, 'Timeout', swap('theme.js', "addEventListener('storage', refresh);", '')],
-  ['dark pages print pale text', print, 'text is pale', swap('style.css', '@media print', '@media speech')],
+  ['dark pages print pale text', print, 'text is pale', swap('design-system.css', '@media print', '@media speech')],
   ['a dead button shows without JavaScript', noScript, 'does nothing is shown', swap('index.html', '<header>', '<header><button>Dark mode</button>')],
 ];
 

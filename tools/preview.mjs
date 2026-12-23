@@ -7,7 +7,7 @@ import { chromium } from 'playwright';
 const repo = path.resolve(import.meta.dirname, '..');
 const read = (file) => readFile(path.join(repo, file), 'utf8');
 
-const html = `<!doctype html><html lang="en" data-theme="light"><style>${await read('style.css')}
+const html = `<!doctype html><html lang="en" data-theme="light"><style>${await read('design-system.css')}
   body { display: flex; flex-direction: column; justify-content: center; width: 1200px; max-width: none; height: 630px; padding: 0 96px; border-bottom: 16px solid var(--accent); }
   svg { width: 88px; }
   h1 { margin-top: 48px; font-size: 104px; }

@@ -99,7 +99,7 @@ test('pages load with no errors, missing files or outside requests', async (t) =
 test('pages ask for the current style and script', () => {
   for (const [name, body] of files) {
     if (!name.endsWith('.html')) continue;
-    for (const file of ['/style.css', '/theme.js']) {
+    for (const file of ['/design-system.css', '/style.css', '/theme.js']) {
       const wanted = `"${file}?v=${version(files.get(file))}"`;
       assert.ok(body.includes(wanted), `${name} may use an old ${file}`);
     }
