@@ -287,6 +287,11 @@ nav a[aria-current] {
   accent-color: var(--accent);
 }
 
+/* The longest choice gets a row to itself. */
+.settings label:has([value="device"]) {
+  grid-column: 1 / -1;
+}
+
 /* A dot in the color itself, next to its name. */
 .settings [name="color"]:not([value="default"]) + span::after {
   content: "";
