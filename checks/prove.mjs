@@ -34,6 +34,7 @@ const keyboard = 'the settings work from the keyboard';
 const elsewhere = 'an open page picks up a setting changed elsewhere';
 const print = 'dark pages print as dark text on white, without buttons';
 const stays = 'the bar stays at the top, except where it would take too much room';
+const order = 'the timeline runs from newest to oldest';
 const motion = 'nothing moves with less motion';
 const bugs = 'the bugs wander, run from a mouse and stay faint behind words';
 const tap = 'a tap scares the bugs';
@@ -67,6 +68,10 @@ const breaks = [
   ['the bar stays on a short screen', stays, 'wrong place at 844', swap('design-system.css', '@media (min-height: 30em)', '@media all')],
   ['two rows of links stay', stays, 'wrong place at 320', swap('design-system.css', '[data-text-size="extra-large"] header', '[data-text-size="x"] header')],
   ['less motion does nothing', motion, 'the setting is ignored', swap('style.css', /:not\(\[data-motion="less"\]\)/g, '')],
+  ['a job is in the wrong place', order, 'out of order', swap('about.html', '2019 – 2020', '2016 – 2020')],
+  ['a chapter has the wrong years', order, 'do not match its entries', swap('about.html', '<p class="muted">2018 – 2020', '<p class="muted">2018 – 2021')],
+  ['less motion leaves the timeline moving', motion, 'the timeline ignores the setting', swap('style.css', /:not\(\[data-motion="less"\]\)( \.chapter)/g, '$1')],
+  ['less motion on the device leaves the timeline moving', motion, 'the timeline ignores the device setting', swap('style.css', '@media screen and (prefers-reduced-motion: no-preference)', '@media screen')],
   ['less motion leaves the bugs', motion, 'the bugs ignore the setting', swap('bugs.js', "root.motion !== 'less'", 'true')],
   ['less motion on the device leaves the bugs', motion, 'the bugs ignore the device setting', swap('bugs.js', '(prefers-reduced-motion: reduce)', 'not all')],
   ['more contrast leaves the bugs', clear, 'the bugs stay', swap('bugs.js', "root.contrast !== 'more'", 'true')],
@@ -75,7 +80,7 @@ const breaks = [
   ['the bugs ignore the mouse', bugs, 'from the mouse', swap('bugs.js', 'const REACH = 150', 'const REACH = 1')],
   ['the bugs ignore a tap', tap, 'pixels from the tap', swap('bugs.js', 'push(bug, 0.15);', 'void bug;')],
   ['the bug script changes but its version does not', fresh, '/index.html may use an old /bugs.js', append('bugs.js', '// new')],
-  ['less motion on the device does nothing', motion, 'the device setting is ignored', swap('style.css', '(prefers-reduced-motion: no-preference)', 'all')],
+  ['less motion on the device does nothing', motion, 'the device setting is ignored', swap('style.css', '@media (prefers-reduced-motion: no-preference)', '@media all')],
   ['the policy is removed', policy, 'injected script ran', swap('index.html', /.*Content-Security-Policy.*\n/, '')],
   ['the policy is loosened', policy, 'injected script ran', swap('404.html', "script-src 'self'", "script-src 'self' 'unsafe-inline'")],
   ['the policy allows another site', policy, 'policy changed', swap('index.html', "img-src 'self'", "img-src 'self' https://example.com")],
