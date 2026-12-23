@@ -35,6 +35,9 @@ const elsewhere = 'an open page picks up a setting changed elsewhere';
 const print = 'dark pages print as dark text on white, without buttons';
 const stays = 'the bar stays at the top, except where it would take too much room';
 const motion = 'nothing moves with less motion';
+const bugs = 'the bugs wander, run from a mouse and stay faint behind words';
+const tap = 'a tap scares the bugs';
+const clear = 'more contrast sends the bugs away';
 const noScript = 'the page works without JavaScript';
 
 // The shared styles change from outside this repo, so their breaks match names, not exact colors or sizes.
@@ -64,6 +67,14 @@ const breaks = [
   ['the bar stays on a short screen', stays, 'wrong place at 844', swap('design-system.css', '@media (min-height: 30em)', '@media all')],
   ['two rows of links stay', stays, 'wrong place at 320', swap('design-system.css', '[data-text-size="extra-large"] header', '[data-text-size="x"] header')],
   ['less motion does nothing', motion, 'the setting is ignored', swap('style.css', /:not\(\[data-motion="less"\]\)/g, '')],
+  ['less motion leaves the bugs', motion, 'the bugs ignore the setting', swap('bugs.js', "root.motion !== 'less'", 'true')],
+  ['less motion on the device leaves the bugs', motion, 'the bugs ignore the device setting', swap('bugs.js', '(prefers-reduced-motion: reduce)', 'not all')],
+  ['more contrast leaves the bugs', clear, 'the bugs stay', swap('bugs.js', "root.contrast !== 'more'", 'true')],
+  ['the bugs stand still', bugs, 'the bugs stand still', swap('bugs.js', 'run(bug, seconds);', '')],
+  ['the bugs cover the words', bugs, 'hard to read', swap('bugs.js', 'const FAINT = 0.12', 'const FAINT = 0.6')],
+  ['the bugs ignore the mouse', bugs, 'from the mouse', swap('bugs.js', 'const REACH = 150', 'const REACH = 1')],
+  ['the bugs ignore a tap', tap, 'pixels from the tap', swap('bugs.js', 'push(bug, 0.15);', 'void bug;')],
+  ['the bug script changes but its version does not', fresh, '/index.html may use an old /bugs.js', append('bugs.js', '// new')],
   ['less motion on the device does nothing', motion, 'the device setting is ignored', swap('style.css', '(prefers-reduced-motion: no-preference)', 'all')],
   ['the policy is removed', policy, 'injected script ran', swap('index.html', /.*Content-Security-Policy.*\n/, '')],
   ['the policy is loosened', policy, 'injected script ran', swap('404.html', "script-src 'self'", "script-src 'self' 'unsafe-inline'")],

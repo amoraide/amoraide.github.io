@@ -103,7 +103,8 @@ test('pages load with no errors, missing files or outside requests', async (t) =
 test('pages ask for the current style and script', () => {
   for (const [name, body] of files) {
     if (!name.endsWith('.html')) continue;
-    for (const file of ['/design-system.css', '/style.css', '/theme.js']) {
+    const scripts = body.includes('/bugs.js') ? ['/theme.js', '/bugs.js'] : ['/theme.js'];
+    for (const file of ['/design-system.css', '/style.css', ...scripts]) {
       const wanted = `"${file}?v=${version(files.get(file))}"`;
       assert.ok(body.includes(wanted), `${name} may use an old ${file}`);
     }
@@ -223,8 +224,70 @@ test('nothing moves with less motion', async (t) => {
   assert.ok(await moves(page), 'the cards never move');
   await choose(page, 'Less');
   assert.equal(await moves(page), false, 'the setting is ignored');
+  assert.equal(await page.locator('.bugs').isVisible(), false, 'the bugs ignore the setting');
   const { page: quiet } = await open(t, '/', { reducedMotion: 'reduce' });
+  assert.equal(await quiet.locator('.bugs').isVisible(), false, 'the bugs ignore the device setting');
   assert.equal(await moves(quiet), false, 'the device setting is ignored');
+});
+
+// Picks the bug closest to the middle of a phone, and a place just to its left: [bug, x, y].
+const besideBug = (page, gap) =>
+  page.locator('.bugs path').evaluateAll(
+    (all, gap) =>
+      all
+        .map((bug, index) => [index, bug.transform.baseVal[0].matrix.e - gap, bug.transform.baseVal[0].matrix.f])
+        .sort((a, b) => Math.hypot(a[1] - 195, a[2] - 180) - Math.hypot(b[1] - 195, b[2] - 180))[0],
+    gap,
+  );
+const distance = (page, bug, x, y) =>
+  page.locator('.bugs path').nth(bug).evaluate((one, [x, y]) => Math.hypot(one.transform.baseVal[0].matrix.e - x, one.transform.baseVal[0].matrix.f - y), [x, y]);
+
+test('the bugs wander, run from a mouse and stay faint behind words', async (t) => {
+  const { page } = await open(t, '/', { viewport: { width: 390, height: 844 } });
+  const places = () => page.locator('.bugs path').evaluateAll((all) => all.map((bug) => bug.getAttribute('transform')));
+  const before = await places();
+  assert.ok(before.length >= 14, 'there are hardly any bugs');
+  // Every frame for two seconds: how visible is each bug whose middle is on a line of text?
+  const behind = await page.evaluate(async () => {
+    const seen = [];
+    const words = document.createRange();
+    words.selectNodeContents(document.querySelector('.intro'));
+    const lines = [...words.getClientRects()];
+    const start = performance.now();
+    while (performance.now() - start < 2000) {
+      await new Promise(requestAnimationFrame);
+      for (const bug of document.querySelectorAll('.bugs path')) {
+        const { e: x, f: y } = bug.transform.baseVal[0].matrix;
+        if (lines.some((line) => x > line.left && x < line.right && y > line.top && y < line.bottom)) seen.push(Number(bug.getAttribute('opacity')));
+      }
+    }
+    return { count: seen.length, most: Math.max(...seen) };
+  });
+  assert.ok(behind.count > 0, 'no bug went behind the words');
+  assert.ok(behind.most <= 0.15, `bugs make the words hard to read: ${behind.most}`);
+  assert.notDeepEqual(await places(), before, 'the bugs stand still');
+
+  const [bug, x, y] = await besideBug(page, 10);
+  await page.mouse.move(x, y);
+  await page.waitForTimeout(1200);
+  const away = await distance(page, bug, x, y);
+  assert.ok(away > 60, `a bug stays ${Math.round(away)} pixels from the mouse`);
+});
+
+test('a tap scares the bugs', async (t) => {
+  const { page } = await open(t, '/', { viewport: { width: 390, height: 844 }, hasTouch: true });
+  const [bug, x, y] = await besideBug(page, 30);
+  await page.touchscreen.tap(x, y);
+  await page.waitForTimeout(700);
+  const away = await distance(page, bug, x, y);
+  assert.ok(away > 80, `the bug is only ${Math.round(away)} pixels from the tap`);
+});
+
+test('more contrast sends the bugs away', async (t) => {
+  const { page } = await open(t, '/');
+  assert.ok(await page.locator('.bugs').isVisible(), 'the bugs are missing');
+  await choose(page, 'More');
+  assert.equal(await page.locator('.bugs').isVisible(), false, 'the bugs stay');
 });
 
 const background = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
