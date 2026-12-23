@@ -255,6 +255,14 @@ nav a[aria-current] {
   }
 }
 
+/* Older browsers cannot open the panel and would always show it. */
+@supports not selector(:popover-open) {
+  .theme,
+  .settings {
+    display: none;
+  }
+}
+
 /* Two choices to a row, or one when large text leaves no room. */
 .settings fieldset {
   display: grid;
