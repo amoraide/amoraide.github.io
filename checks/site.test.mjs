@@ -221,15 +221,19 @@ test('the bar stays at the top, except where it would take too much room', async
 test('the timeline runs from newest to oldest', async (t) => {
   const { page } = await open(t, '/about.html');
   const chapters = await page.locator('.chapter').evaluateAll((all) =>
-    all.map((one) => [one.querySelector('h3 + p'), ...one.querySelectorAll('.dates')].map((dates) => dates.textContent.match(/\d{4}|now/g))),
+    all.map((one) => ({
+      period: one.querySelector('h3 + p').textContent.match(/\d{4}|now/g),
+      years: [...one.querySelectorAll('h4')].map((year) => Number(year.textContent)),
+    })),
   );
   assert.ok(chapters.length > 1, 'the timeline has no chapters');
-  const year = (text) => (text === 'now' ? Infinity : Number(text));
-  const starts = chapters.flatMap(([, ...entries]) => entries.map(([start]) => year(start)));
-  assert.deepEqual(starts, starts.toSorted((a, b) => b - a), 'an entry is out of order');
-  for (const [period, ...entries] of chapters) {
-    const years = entries.flat().map(year);
-    assert.deepEqual(period.map(year), [Math.min(...years), Math.max(...years)], 'the years of a chapter do not match its entries');
+  const all = chapters.flatMap(({ years }) => years);
+  assert.deepEqual(all, all.toSorted((a, b) => b - a), 'a year is out of order');
+  for (const [index, { period, years }] of chapters.entries()) {
+    assert.equal(new Set(years).size, years.length, 'a chapter has the same year twice');
+    // Only the newest chapter is still going.
+    const end = index === 0 ? 'now' : String(years[0]);
+    assert.deepEqual(period, [String(years.at(-1)), end], 'the years of a chapter do not match its entries');
   }
 });
 

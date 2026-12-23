@@ -23,17 +23,16 @@
 .chapter-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; grid-area: 1 / 2; padding-top: 1.5rem; }
 .chapter-head svg { flex: none; width: 4rem; padding: 0.55rem; border: 0.5rem solid var(--hue); border-radius: 50%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .chapter h3 { font: 600 1.5rem / 1.2 var(--serif); }
-.whole { white-space: nowrap; }
 .chapter > ol { grid-area: 2 / 2; padding-block: 0.5rem 2rem; }
 
-.chapter > ol > li { position: relative; display: flex; flex-direction: column; padding-top: 1.75rem; }
-.chapter h4 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
-/* Years come first to the eye, but the title comes first for screen readers. */
-.chapter .dates { order: -1; font: 700 1.35rem / 1.2 var(--sans); font-variant-numeric: tabular-nums; }
-.chapter .dates + p + p { margin-top: 0.35rem; }
+.chapter > ol > li { position: relative; padding-top: 1.75rem; }
+.chapter h4 { margin: 0; font: 700 1.35rem / 1.2 var(--sans); font-variant-numeric: tabular-nums; }
+/* What happened that year. Starts stand out, and endings are quiet. */
+.chapter ul > li + li { margin-top: 0.9rem; }
+.start { font-size: 1.0625rem; font-weight: 600; }
 .tag { display: inline-block; margin-left: 0.4rem; padding: 0.25rem 0.6rem; border-radius: 1rem; background: var(--hue); color: var(--paper); font-size: 0.8125rem; font-weight: 600; line-height: 1.2; vertical-align: 0.2em; print-color-adjust: exact; }
 
-/* A branch and a ring for each entry. The ring of a school is filled. */
+/* A branch and a ring for each year. The ring of a year with only school is filled. */
 .chapter > ol > li::before, .chapter > ol > li::after { content: ""; position: absolute; box-sizing: border-box; }
 .chapter > ol > li::before { top: 2.5rem; left: calc(-1 * var(--branch)); width: calc(var(--branch) - var(--ring) - var(--gap)); border-top: 2px solid var(--hue); transform-origin: left; }
 .chapter > ol > li::after { top: calc(2.5rem + 1px - var(--ring) / 2); left: calc(-1 * (var(--ring) + var(--gap))); width: var(--ring); height: var(--ring); border: 3px solid var(--hue); border-radius: 50%; }
@@ -54,7 +53,6 @@
   .chapter:nth-child(even) .chapter-head { grid-column: 3; flex-flow: row nowrap; text-align: left; }
   .chapter:nth-child(even) .chapter-head::after { right: 100%; left: auto; }
   .chapter:nth-child(even) > ol { grid-column: 1; text-align: right; }
-  .chapter:nth-child(even) > ol > li { align-items: flex-end; }
   .chapter:nth-child(even) > ol > li::before { right: calc(-1 * var(--branch)); left: auto; transform-origin: right; }
   .chapter:nth-child(even) > ol > li::after { right: calc(-1 * (var(--ring) + var(--gap))); left: auto; }
 }
