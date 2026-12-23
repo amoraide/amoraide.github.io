@@ -99,7 +99,7 @@ test('pages load with no errors, missing files or outside requests', async (t) =
 test('pages ask for the current style and script', () => {
   for (const [name, body] of files) {
     if (!name.endsWith('.html')) continue;
-    for (const file of ['/style.css', '/theme.js']) {
+    for (const file of ['/design-system.css', '/style.css', '/theme.js']) {
       const wanted = `"${file}?v=${version(files.get(file))}"`;
       assert.ok(body.includes(wanted), `${name} may use an old ${file}`);
     }
@@ -208,9 +208,11 @@ test('nothing runs off the side of a small phone', async (t) => {
 const background = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 const textSize = (page, part = '.intro') => page.locator(part).evaluate((one) => Number.parseFloat(getComputedStyle(one).fontSize));
 
-async function choose(page, name) {
+// Two settings can offer the same words, such as "Same as device", so those also need the setting's title.
+async function choose(page, name, title) {
   await page.getByRole('button', { name: 'Settings' }).click();
-  await page.getByRole('radio', { name, exact: true }).check();
+  const place = title ? page.getByRole('group', { name: title }) : page;
+  await place.getByRole('radio', { name, exact: true }).check();
   await page.getByRole('button', { name: 'Done' }).click();
 }
 
@@ -225,8 +227,26 @@ test('the theme follows the device, and the settings override it', async (t) => 
   await page.reload();
   assert.equal(await background(page), light, 'the choice is lost on reload');
 
-  await choose(page, 'Same as device');
+  await choose(page, 'Same as device', 'Theme');
   assert.notEqual(await background(page), light, 'the page stopped following the device');
+});
+
+test('a chosen color and more contrast are used and remembered', async (t) => {
+  const color = (page, part) => page.locator(part).first().evaluate((one) => getComputedStyle(one).color);
+  const { page } = await open(t, '/', { colorScheme: 'light' });
+  const [usual, quiet] = [await color(page, 'footer a'), await color(page, 'main .muted')];
+  const seen = new Set();
+  for (const name of ['Magenta', 'Teal', 'Orange']) {
+    await choose(page, name);
+    seen.add(await color(page, 'footer a'));
+  }
+  assert.equal(seen.size, 3, 'two colors look the same');
+  await choose(page, 'More', 'Contrast');
+  assert.notEqual(await color(page, 'main .muted'), quiet, 'more contrast changes nothing');
+  await page.goto(`${origin}/about.html`);
+  assert.equal(await color(page, 'footer a'), [...seen].at(-1), 'the color is forgotten');
+  await choose(page, 'Default');
+  assert.equal(await color(page, 'footer a'), usual, 'the first color does not come back');
 });
 
 test('each text size is bigger than the one before, and is remembered', async (t) => {
