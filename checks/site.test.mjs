@@ -11,10 +11,13 @@ import { siteFiles, stage, version } from './stage.mjs';
 
 const origin = 'https://amoraide.github.io';
 const pages = ['/', '/about.html', '/404.html'];
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'";
-const menu = [`${origin}/`, `${origin}/about.html`];
+// The same bar as on my other projects, so a change here belongs there too.
+const menu = ['/', '/about.html', '/recipes/', '/swarm-503/'].map((address) => origin + address);
+const menuNames = ['Angelo Romualdo', 'About', 'Recipes', 'Game'];
 const source = 'https://github.com/amoraide/amoraide.github.io';
+const shared = ['/', '/about.html'];
 const links = {
   '/': [
     ...menu,
@@ -25,6 +28,7 @@ const links = {
     source,
   ],
   '/about.html': [...menu, source],
+  '/404.html': [...menu, `${origin}/`],
 };
 
 let dir, temporary, browser, files;
@@ -107,7 +111,7 @@ test('pages ask for the current style and script', () => {
 });
 
 test('shared links have a preview', async (t) => {
-  for (const url of Object.keys(links)) {
+  for (const url of shared) {
     const { page } = await open(t, url);
     const tags = await page.locator('meta[property^="og:"]').evaluateAll((all) => Object.fromEntries(all.map((tag) => [tag.getAttribute('property'), tag.content])));
     assert.ok(tags['og:title'] && tags['og:description'], `no preview words on ${url}`);
@@ -126,13 +130,10 @@ test('links go to the right places over https', async (t) => {
     const found = await page.locator('a').evaluateAll((all) => all.map((a) => a.href));
     assert.deepEqual(found, expected, `unexpected links on ${url}`);
   }
-  const { page: missing } = await open(t, '/404.html');
-  await missing.getByRole('link').click();
-  assert.equal(missing.url(), origin + '/', 'the 404 page does not lead home');
 });
 
 test('outside links open one safe new tab and leave the page alone', async (t) => {
-  for (const url of Object.keys(links)) {
+  for (const url of shared) {
     const { context, page } = await open(t, url);
     let reloads = 0;
     page.on('framenavigated', () => { reloads += 1; });
@@ -153,7 +154,8 @@ test('the menu moves between pages, marks the current one and keeps the theme', 
   const { page } = await open(t, '/', { colorScheme: 'light' });
   await choose(page, 'Dark');
   const dark = await background(page);
-  for (const [name, url] of [['About', '/about.html'], ['Home', '/']]) {
+  assert.deepEqual(await page.getByRole('navigation').getByRole('link').allInnerTexts(), menuNames, 'the menu has other names');
+  for (const [name, url] of [['About', '/about.html'], ['Angelo Romualdo', '/']]) {
     await page.getByRole('navigation').getByRole('link', { name }).click();
     await page.waitForURL(origin + url);
     assert.deepEqual(await page.locator('[aria-current="page"]').allInnerTexts(), [name], `wrong page marked on ${url}`);
@@ -203,6 +205,26 @@ test('nothing runs off the side of a small phone', async (t) => {
     const [above, panel] = [await button.boundingBox(), await page.getByRole('dialog').boundingBox()];
     assert.ok(panel.y >= above.y + above.height, `the settings cover their button on ${url}`);
   }
+});
+
+test('the bar stays at the top, except where it would take too much room', async (t) => {
+  for (const [width, height, size, stays] of [[390, 844, 'Normal', true], [844, 390, 'Normal', false], [320, 640, 'Extra large', false]]) {
+    const { page } = await open(t, '/about.html', { viewport: { width, height } });
+    await choose(page, size);
+    await page.evaluate(() => scrollTo(0, 600));
+    const { y } = await page.locator('header').boundingBox();
+    assert.equal(y === 0, stays, `the bar is in the wrong place at ${width} by ${height} with ${size} text`);
+  }
+});
+
+test('nothing moves with less motion', async (t) => {
+  const moves = (page) => page.locator('.projects li').first().evaluate((one) => getComputedStyle(one).transitionDuration !== '0s');
+  const { page } = await open(t, '/');
+  assert.ok(await moves(page), 'the cards never move');
+  await choose(page, 'Less');
+  assert.equal(await moves(page), false, 'the setting is ignored');
+  const { page: quiet } = await open(t, '/', { reducedMotion: 'reduce' });
+  assert.equal(await moves(quiet), false, 'the device setting is ignored');
 });
 
 const background = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);

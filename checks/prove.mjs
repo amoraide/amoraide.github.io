@@ -33,6 +33,8 @@ const color = 'a chosen color and more contrast are used and remembered';
 const keyboard = 'the settings work from the keyboard';
 const elsewhere = 'an open page picks up a setting changed elsewhere';
 const print = 'dark pages print as dark text on white, without buttons';
+const stays = 'the bar stays at the top, except where it would take too much room';
+const motion = 'nothing moves with less motion';
 const noScript = 'the page works without JavaScript';
 
 // The shared styles change from outside this repo, so their breaks match names, not exact colors or sizes.
@@ -50,20 +52,26 @@ const breaks = [
   ['the preview points to a missing picture', preview, 'is not published', swap('index.html', '/preview.png', '/old.png')],
   ['the preview picture has the wrong size', preview, 'wrong size', (dir) => writeFile(path.join(dir, 'preview.png'), Buffer.alloc(24))],
   ['a link uses http', links, 'unexpected links', swap('index.html', 'https://github.com/amoraide"', 'http://github.com/amoraide"')],
-  ['the 404 page leads nowhere', links, 'does not lead home', swap('404.html', 'href="/"', 'href="/404.html"')],
+  ['the 404 page leads nowhere', links, 'unexpected links on /404.html', swap('404.html', 'class="home" href="/"', 'class="home" href="/404.html"')],
   ['a new tab can control the page', tabs, 'can control this page', swap('index.html', 'rel="noopener"', 'rel="opener"')],
   ['a link opens in the same tab', tabs, 'Timeout', swap('index.html', ' target="_blank"', '')],
   ['the About page links elsewhere', links, 'unexpected links on /about.html', swap('about.html', '</main>', '<a href="/old.html">Old</a></main>')],
   ['an About link opens in the same tab', tabs, 'Timeout', swap('about.html', ' target="_blank"', '')],
   ['the menu marks the wrong page', menu, 'wrong page marked', swap('about.html', '<a href="/about.html" aria-current="page">', '<a href="/about.html">')],
   ['a page forgets the theme', menu, 'the theme is lost', swap('about.html', /.*theme\.js.*\n/, '')],
+  ['a menu link has another name', menu, 'the menu has other names', swap('index.html', '>Game<', '>Play<')],
+  ['the bar scrolls away', stays, 'wrong place at 390', swap('design-system.css', 'position: sticky', 'position: static')],
+  ['the bar stays on a short screen', stays, 'wrong place at 844', swap('design-system.css', '@media (min-height: 30em)', '@media all')],
+  ['two rows of links stay', stays, 'wrong place at 320', swap('design-system.css', '[data-text-size="extra-large"] header', '[data-text-size="x"] header')],
+  ['less motion does nothing', motion, 'the setting is ignored', swap('style.css', /:not\(\[data-motion="less"\]\)/g, '')],
+  ['less motion on the device does nothing', motion, 'the device setting is ignored', swap('style.css', '(prefers-reduced-motion: no-preference)', 'all')],
   ['the policy is removed', policy, 'injected script ran', swap('index.html', /.*Content-Security-Policy.*\n/, '')],
   ['the policy is loosened', policy, 'injected script ran', swap('404.html', "script-src 'self'", "script-src 'self' 'unsafe-inline'")],
   ['the policy allows another site', policy, 'policy changed', swap('index.html', "img-src 'self'", "img-src 'self' https://example.com")],
   ['light text is too faint', access, 'color-contrast', swap('design-system.css', /(--muted: light-dark\()#\w+/, '$1#b5bcc0')],
   ['dark text is too faint', access, 'color-contrast', swap('design-system.css', /(--muted: light-dark\(#\w+, )#\w+/, '$1#454c50')],
   ['the page language is missing', access, 'html-has-lang', swap('index.html', ' lang="en"', '')],
-  ['content is too wide for a phone', narrow, 'too wide', swap('design-system.css', 'max-width: var(--page)', 'min-width: 46rem')],
+  ['content is too wide for a phone', narrow, 'too wide', append('style.css', 'main { min-width: 46rem; }')],
   ['dark mode is gone', theme, 'ignores the device setting', swap('design-system.css', 'color-scheme: light dark', 'color-scheme: light')],
   ['the theme setting does nothing', theme, 'does not change the theme', swap('design-system.css', ':root[data-theme="light"]', ':root[data-theme="x"]')],
   ['the choice is not saved', theme, 'lost on reload', swap('theme.js', 'localStorage.setItem(setting.name, value)', 'void value')],
@@ -77,7 +85,7 @@ const breaks = [
   ['more contrast does nothing', color, 'contrast changes nothing', swap('design-system.css', ':root[data-contrast="more"]', ':root[data-contrast="x"]')],
   ['a text size is not saved', size, 'text size is forgotten', swap('theme.js', 'localStorage.setItem(setting.name, value)', 'void value')],
   ['big text is too wide for a phone', narrow, 'too wide with Extra large', swap('design-system.css', /("extra-large"\] \{\s*--scale: )[\d.]+/, (_, start) => `${start}4`)],
-  ['the settings cover their button', narrow, 'cover their button', swap('design-system.css', /top: calc\(anchor\(bottom\)[^;]*;/, '')],
+  ['the settings cover their button', narrow, 'cover their button', swap('design-system.css', /inset: calc\([^;]*\) var\(--side\)/, 'inset: 0 var(--side)')],
   ['the settings do not open', keyboard, 'do not open', swap('theme.js', 'open.popoverTargetElement = panel;', '')],
   ['Escape does not close the settings', keyboard, 'Escape does not close', swap('theme.js', "popover: 'auto'", "popover: 'manual'")],
   ['Back shows the old theme', elsewhere, 'Back shows the old theme', swap('theme.js', 'event.persisted && refresh()', 'event')],

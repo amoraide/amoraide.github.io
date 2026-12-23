@@ -5,12 +5,14 @@
   --ink: light-dark(#171b1e, #e6e9ea);
   --muted: light-dark(#566067, #9aa5ab);
   --line: light-dark(#dbe0e2, #2b3236);
+  --surface: light-dark(#dbe0e2, #2b3236);
   --accent: light-dark(#a3186f, #ff8ad0);
   --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
   --sans: system-ui, sans-serif;
   --radius: 0.4rem;
   --tap: max(2.75rem, 44px);
-  --page: 46rem;
+  --bar: max(3.5rem, 56px);
+  --page: 60rem;
   --scale: 1;
 }
 
@@ -75,12 +77,14 @@
 :root[data-contrast="more"] {
   --muted: light-dark(#171b1e, #e6e9ea);
   --line: light-dark(#566067, #9aa5ab);
+  --surface: light-dark(#fafbfb, #121618);
 }
 
 @media (prefers-contrast: more) {
   :root {
     --muted: light-dark(#171b1e, #e6e9ea);
     --line: light-dark(#566067, #9aa5ab);
+    --surface: light-dark(#fafbfb, #121618);
   }
 }
 
@@ -103,25 +107,119 @@
   text-size-adjust: 100%;
   /* A percentage keeps the browser's own text setting. Sizes are in rem, or multiplied by --scale. */
   font-size: calc(100% * var(--scale));
+  /* The space beside the content. The bar is as wide as the window, but its links line up with the page. */
+  --side: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right), 50% - var(--page) / 2);
+  /* A link to a part of a page must not end up under the bar. */
+  scroll-padding-top: calc(var(--bar) + 1rem);
 }
 
 body {
-  margin: 0 auto;
-  max-width: var(--page);
-  padding: 1.5rem 1.25rem 3rem;
+  margin: 0;
+  padding: 0 0 3rem;
   background: var(--paper);
   color: var(--ink);
   font: 1.0625rem / 1.6 var(--sans);
   overflow-wrap: break-word;
 }
 
+main,
+footer {
+  margin-inline: var(--side);
+}
+
+/* The bar at the top of every project, with the same links in the same order. */
 header {
+  z-index: 1;
   display: flex;
-  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: env(safe-area-inset-top) var(--side) 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  font: 500 0.9375rem / 1.2 var(--sans);
+}
+
+/* On a short screen, such as a phone on its side, the bar would take too much room to stay. */
+@media (min-height: 30em) {
+  header {
+    position: sticky;
+    top: 0;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    -webkit-backdrop-filter: saturate(1.8) blur(20px);
+    backdrop-filter: saturate(1.8) blur(20px);
+  }
+}
+
+/* The largest text needs two rows on the smallest phones, which is also too much. */
+@media (max-width: 25em) {
+  [data-text-size="extra-large"] header {
+    position: static;
+  }
+
+  [data-text-size="extra-large"] header .name {
+    flex: 1 0 100%;
+  }
+
+  [data-text-size="extra-large"] header .name + a {
+    padding-left: 0;
+  }
+}
+
+header nav {
+  display: flex;
+  flex: 1;
   flex-wrap: wrap;
+}
+
+header nav a {
+  display: flex;
   align-items: center;
-  gap: 0 1rem;
-  min-height: var(--tap);
+  min-height: var(--bar);
+  padding: 3px 0.8rem 0;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+header nav a:hover {
+  color: var(--ink);
+}
+
+header nav a[aria-current] {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+/* My name leads home. */
+header nav .name,
+header nav .name[aria-current] {
+  display: block;
+  margin-right: auto;
+  padding-inline: 0;
+  border-color: transparent;
+  color: var(--ink);
+  font: 600 1.15rem / calc(var(--bar) - 6px) var(--serif);
+}
+
+@media (max-width: 30em) {
+  .name span {
+    display: none;
+  }
+
+  header nav a {
+    padding-inline: 0.55rem;
+  }
+}
+
+@media (max-width: 21em) {
+  header {
+    gap: 0.2rem;
+  }
+
+  header nav a {
+    padding-inline: 0.25rem;
+  }
 }
 
 h1,
@@ -134,15 +232,18 @@ ol {
 }
 
 h1 {
-  margin-top: clamp(3rem, 12vw * var(--scale), 6rem);
+  margin-top: clamp(2rem, 7vw * var(--scale), 4.5rem);
   font: 600 clamp(2.5rem, 9vw * var(--scale), 4rem) / 1.05 var(--serif);
   letter-spacing: -0.02em;
 }
 
 h2 {
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--line);
   font: 600 1.5rem / 1.3 var(--serif);
+}
+
+/* Longer lines are hard to read. */
+p {
+  max-width: 42rem;
 }
 
 h3 {
@@ -175,23 +276,6 @@ a:hover {
   outline-offset: 3px;
 }
 
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.25rem;
-}
-
-nav a {
-  display: inline-block;
-  padding: 0.6rem 0;
-  white-space: nowrap;
-}
-
-nav a[aria-current] {
-  color: var(--ink);
-  text-decoration: none;
-}
-
 .intro {
   max-width: 34rem;
   margin-top: 1.5rem;
@@ -202,16 +286,16 @@ nav a[aria-current] {
   color: var(--muted);
 }
 
-/* .theme is the Settings button that theme.js adds to the header. */
+/* .theme is the Settings button that theme.js adds to the bar. */
 .button,
 .theme {
   min-height: var(--tap);
   padding: 0 0.9rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: none;
+  background: var(--surface);
   color: var(--ink);
-  font: 0.9375rem var(--sans);
+  font: 500 0.9375rem var(--sans);
   cursor: pointer;
 }
 
@@ -226,33 +310,36 @@ nav a[aria-current] {
   color: var(--paper);
 }
 
+/* A square with an icon. The pause button in the game looks the same. */
 .theme {
-  margin-left: auto;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--tap);
+  margin-top: calc((var(--bar) - var(--tap)) / 2);
+  padding: 0;
+}
+
+.theme svg {
+  width: 1.25rem;
 }
 
 /* The panel that theme.js opens under the Settings button, level with the edge of the page. */
 .settings {
-  position: absolute;
-  inset: 4.75rem max(1.25rem, calc(50% - var(--page) / 2 + 1.25rem)) auto auto;
+  position: fixed;
+  inset: calc(env(safe-area-inset-top) + var(--bar) + 0.5rem) var(--side) auto auto;
   width: min(19rem, calc(100% - 2.5rem));
+  max-height: calc(100dvh - env(safe-area-inset-top) - var(--bar) - 1rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin: 0;
   padding: 1.25rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--paper);
   color: var(--ink);
+  font-weight: 400;
   box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.2);
-}
-
-@supports (top: anchor(bottom)) {
-  .theme {
-    anchor-name: --settings;
-  }
-
-  .settings {
-    position-anchor: --settings;
-    top: calc(anchor(bottom) + 0.5rem);
-  }
 }
 
 /* Older browsers cannot open the panel and would always show it. */
@@ -311,8 +398,14 @@ nav a[aria-current] {
   background: var(--dot);
 }
 
+/* Stays in view when the panel has to scroll. The shadows hide the choices that pass behind it. */
 .settings .button {
+  position: sticky;
+  bottom: 0;
   width: 100%;
+  box-shadow:
+    0 -0.5rem var(--paper),
+    0 1.25rem var(--paper);
 }
 
 footer {
@@ -321,6 +414,32 @@ footer {
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.9375rem;
+}
+
+/* Small movements, and a soft fade from page to page while the bar stays still. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  header {
+    view-transition-name: bar;
+  }
+
+  :root:not([data-motion="less"]) :is(.button, .theme) {
+    transition: transform 0.15s;
+  }
+
+  :root:not([data-motion="less"]) :is(.button, .theme):active {
+    transform: scale(0.95);
+  }
+
+  /* A choice on the page cannot switch the fade off, so it takes no time instead. */
+  :root[data-motion="less"]::view-transition-group(*),
+  :root[data-motion="less"]::view-transition-old(*),
+  :root[data-motion="less"]::view-transition-new(*) {
+    animation: none;
+  }
 }
 
 /* Paper is white, and nobody can press a printed button. */
