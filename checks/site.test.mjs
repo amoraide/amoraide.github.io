@@ -21,6 +21,7 @@ const links = {
     'https://www.linkedin.com/in/angeloromualdo',
     'https://github.com/amoraide',
     'https://amoraide.github.io/swarm-503/',
+    'https://amoraide.github.io/recipes/',
     source,
   ],
   '/about.html': [...menu, source],
