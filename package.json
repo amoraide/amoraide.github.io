@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test checks/site.test.mjs",
     "prove": "node checks/prove.mjs",
+    "footer": "node tools/footer.mjs",
     "preview": "node tools/preview.mjs",
     "cards": "node tools/cards.mjs"
   },
