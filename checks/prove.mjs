@@ -40,6 +40,21 @@ const bugs = 'the bugs wander, run from a mouse and stay faint behind words';
 const tap = 'a tap scares the bugs';
 const clear = 'more contrast sends the bugs away';
 const noScript = 'the page works without JavaScript';
+const agree = 'the leaderboard address and the security policy agree';
+const unset = 'the leaderboards say they are not open, and ask nothing, without an address';
+const list = 'the list of projects opens, closes and fits';
+const row = 'the bar is one row on phones';
+const BOARD = 'swarm-503-leaderboards.html';
+const signedOut = 'signed out, or with sign-in not answering properly, the link stays';
+const signedIn = 'signed in, the bar shows the name, and signing out asks sign-in';
+const textName = 'a name from sign-in is only text, and someone without one is asked to choose';
+const signOutFails = 'a failed sign out says so';
+const panelFits = 'the account panel is accessible and fits';
+const footer = 'every page ends with the shared footer and one line of this site';
+const columns = 'the footer has two columns on a phone, four on a desktop, and links easy to tap';
+const cookie = 'choices are kept in one cookie for all my projects';
+const names = 'names on the leaderboard are only text, and fit';
+const noScores = 'the leaderboard says so when there are no scores to be had';
 
 // The shared styles change from outside this repo, so their breaks match names, not exact colors or sizes.
 // [what is broken, check that must catch it, words its message must contain, the break]
@@ -63,7 +78,14 @@ const breaks = [
   ['an About link opens in the same tab', tabs, 'Timeout', swap('about.html', ' target="_blank"', '')],
   ['the menu marks the wrong page', menu, 'wrong page marked', swap('about.html', '<a href="/about.html" aria-current="page">', '<a href="/about.html">')],
   ['a page forgets the theme', menu, 'the theme is lost', swap('about.html', /.*theme\.js.*\n/, '')],
-  ['a menu link has another name', menu, 'the menu has other names', swap('index.html', '>Game<', '>Play<')],
+  ['a menu link has another name', menu, 'the menu has other names', swap('index.html', '>Home<', '>Start<')],
+  ['a project page does not mark Projects', menu, 'Projects is marked wrongly', swap('recipes-details.html', ' aria-current="true"', '')],
+  ['the projects do not open', list, 'do not open', swap(BOARD, 'popovertarget="menu"', '')],
+  ['Escape does not close the projects', list, 'Escape does not close', swap(BOARD, ' popover>', ' popover="manual">')],
+  ['the projects cover their button', list, 'cover their button', swap('design-system.css', /inset: calc\([^;]*\) var\(--side\)/, 'inset: 0 var(--side)')],
+  ['the panels ignore the height of the bar', list, 'cover their button', swap('account.js', '`${header.offsetHeight}px`', "'0px'")],
+  ['the project links are small', list, 'hard to tap', swap('design-system.css', /(\.menu a \{[^}]*min-height: )[^;]+/, '$11rem')],
+  ['the bar is too full for a phone', row, 'needs two rows', append('design-system.css', 'header nav > a { padding-inline: 2rem !important; }')],
   ['the bar scrolls away', stays, 'wrong place at 390', swap('design-system.css', 'position: sticky', 'position: static')],
   ['the bar stays on a short screen', stays, 'wrong place at 844', swap('design-system.css', '@media (min-height: 30em)', '@media all')],
   ['two rows of links stay', stays, 'wrong place at 320', swap('design-system.css', '[data-text-size="extra-large"] header', '[data-text-size="x"] header')],
@@ -91,24 +113,50 @@ const breaks = [
   ['content is too wide for a phone', narrow, 'too wide', append('style.css', 'main { min-width: 46rem; }')],
   ['dark mode is gone', theme, 'ignores the device setting', swap('design-system.css', 'color-scheme: light dark', 'color-scheme: light')],
   ['the theme setting does nothing', theme, 'does not change the theme', swap('design-system.css', ':root[data-theme="light"]', ':root[data-theme="x"]')],
-  ['the choice is not saved', theme, 'lost on reload', swap('theme.js', 'localStorage.setItem(setting.name, value)', 'void value')],
+  ['the choice is not saved', theme, 'lost on reload', swap('theme.js', 'writeCookie(saved);', 'void value;')],
   ['the device is not followed again', theme, 'stopped following', swap('theme.js', 'else root.removeAttribute(`data-${name}`);', '')],
   ['a text size does nothing', size, 'Large is not bigger', swap('design-system.css', /("large"\] \{\s*--scale: )[\d.]+/, (_, start) => `${start}1`)],
   ['Extra small is hardly smaller', size, 'hardly smaller', swap('design-system.css', /("extra-small"\] \{\s*--scale: )[\d.]+/, (_, start) => `${start}0.85`)],
   ['the heading ignores the text size', size, 'heading ignores', swap('design-system.css', /(font: 600 clamp\([^;]*?vw) \* var\(--scale\)/, '$1')],
   ['buttons shrink with the text', size, 'hard to tap', swap('design-system.css', /--tap: [^;]+/, '--tap: 2.75rem')],
   ['a color does nothing', color, 'two colors look the same', swap('design-system.css', ':root[data-color="teal"]', ':root[data-color="x"]')],
-  ['the color is not saved', color, 'color is forgotten', swap('theme.js', 'localStorage.setItem(setting.name, value)', 'void value')],
+  ['the color is not saved', color, 'color is forgotten', swap('theme.js', 'writeCookie(saved);', 'void value;')],
   ['more contrast does nothing', color, 'contrast changes nothing', swap('design-system.css', ':root[data-contrast="more"]', ':root[data-contrast="x"]')],
-  ['a text size is not saved', size, 'text size is forgotten', swap('theme.js', 'localStorage.setItem(setting.name, value)', 'void value')],
-  ['big text is too wide for a phone', narrow, 'too wide with Extra large', swap('design-system.css', /("extra-large"\] \{\s*--scale: )[\d.]+/, (_, start) => `${start}4`)],
+  ['a text size is not saved', size, 'text size is forgotten', swap('theme.js', 'writeCookie(saved);', 'void value;')],
+  ['big text is too wide for a phone', narrow, 'too wide with Extra large', swap('design-system.css', /("extra-large"\] \{\s*--scale: )[\d.]+/, (_, start) => `${start}2.5`)],
   ['the settings cover their button', narrow, 'cover their button', swap('design-system.css', /inset: calc\([^;]*\) var\(--side\)/, 'inset: 0 var(--side)')],
   ['the settings do not open', keyboard, 'do not open', swap('theme.js', 'open.popoverTargetElement = panel;', '')],
   ['Escape does not close the settings', keyboard, 'Escape does not close', swap('theme.js', "popover: 'auto'", "popover: 'manual'")],
   ['Back shows the old theme', elsewhere, 'Back shows the old theme', swap('theme.js', 'event.persisted && refresh()', 'event')],
-  ['another tab is ignored', elsewhere, 'Timeout', swap('theme.js', "addEventListener('storage', refresh);", '')],
+  ['another tab is ignored', elsewhere, 'Timeout', swap('theme.js', "document.visibilityState === 'visible' && refresh()", 'false')],
   ['dark pages print pale text', print, 'text is pale', swap('design-system.css', '@media print', '@media speech')],
   ['a dead button shows without JavaScript', noScript, 'does nothing is shown', swap('index.html', '<header>', '<header><button>Dark mode</button>')],
+  ['the address is set but the policy is not', agree, 'connect-src disagree', swap(BOARD, /data-service="[^"]*"/, 'data-service="https://other.example"')],
+  ['the leaderboards look broken before they open', unset, 'not open', swap('leaderboard.js', 'The leaderboards are not open yet.', '')],
+  ['empty lists show before the leaderboards open', unset, 'empty lists are shown', swap('style.css', '.leaderboard:not([data-state="loading"]', '.x:not([data-state="loading"]')],
+  ['a name is read as HTML', names, 'not shown as text', swap('leaderboard.js', 'player.textContent = username', 'player.innerHTML = username')],
+  ['half an answer is shown', noScores, 'after six scores', swap('leaderboard.js', 'LISTS.every', 'LISTS.some')],
+  ['the leaderboard waits for ever', noScores, 'Timeout', swap('leaderboard.js', ', signal: AbortSignal.timeout(PATIENCE)', '')],
+  ['a page has no account link', links, 'unexpected links on /404.html', swap('404.html', /.*class="account".*\n/, '')],
+  ['the account script changes but its version does not', fresh, 'may use an old /account.js', append('account.js', '// new')],
+  ['an odd answer counts as signed in', signedOut, 'the link changed after an odd answer', swap('account.js', "signedIn === true && typeof id === 'string' && (username === null || typeof username === 'string')", 'true')],
+  ['the link forgets where to return', signedOut, 'the link changed', swap('account.js', "address.searchParams.set('return', location.origin + location.pathname);", '')],
+  ['a page does not load the account script', signedIn, 'Timeout', swap('about.html', /.*account\.js.*\n/, '')],
+  ['a page may not ask sign-in', signedIn, 'Timeout', swap('recipes-details.html', 'connect-src https://auth.amoraide.dev;', '')],
+  ['signing out sends nothing', signedIn, 'Timeout', swap('account.js', "leave.addEventListener('click', signOut);", '')],
+  ['a name from sign-in is read as HTML', textName, 'not shown as text', swap('account.js', "make('strong', { textContent: person.username })", "make('strong', { innerHTML: person.username })")],
+  ['a failed sign out is silent', signOutFails, 'Timeout', swap('account.js', 'Could not sign out. Try again.', '')],
+  ['the account panel leaves the screen', panelFits, 'wrong place', append('design-system.css', '.account-panel { inset: 0 auto auto -5rem !important; }')],
+  ['a long name pushes the bar to two rows', row, 'the bar', append('design-system.css', 'button.account { width: auto !important; min-width: max-content !important; }')],
+  ['a footer differs from footer.html', footer, '/about.html has another footer', swap('about.html', '>Groceries<', '>Shopping<')],
+  ['a page has no footer', footer, '/404.html has another footer', swap('404.html', /<footer>[\s\S]*<\/footer>/, '')],
+  ['the support address is hidden', links, 'address is not shown', swap('index.html', /(Write to <a [^>]*>)[^<]*/, '$1us')],
+  ['the footer keeps two columns', columns, 'other columns', swap('design-system.css', 'repeat(4, minmax(0, 1fr))', 'repeat(2, minmax(0, 1fr))')],
+  ['the footer links are small', columns, 'hard to tap', swap('design-system.css', /(footer a \{[^}]*min-height: )[^;]+/, '$11rem')],
+  ['the cookie stays on this address', cookie, 'the cookie is wrong', swap('theme.js', 'Domain=${SITE}; ', '')],
+  ['the cookie is stored before a choice', cookie, 'before anyone chooses', append('theme.js', "writeCookie({ theme: 'dark' });")],
+  ['a visit does not renew the cookie', cookie, 'does not renew', swap('theme.js', 'if (saved) writeCookie(saved);', '')],
+  ['the cookie is never removed', cookie, 'stays when everything is normal', swap('theme.js', 'value ? YEAR : 0', 'YEAR')],
 ];
 
 async function run(dir, check) {
