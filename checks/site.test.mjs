@@ -9,7 +9,9 @@ import axe from 'axe-core';
 import { chromium } from 'playwright';
 import { siteFiles, stage, version } from './stage.mjs';
 
-const origin = 'https://amoraide.github.io';
+const origin = 'https://amoraide.dev';
+const RECIPES = 'https://recipes.amoraide.dev/';
+const GAME = 'https://game.amoraide.dev/';
 const BOARD = '/swarm-503-leaderboards.html';
 const projects = ['/recipes-details.html', '/swarm-503-details.html', BOARD];
 const pages = ['/', '/about.html', '/404.html', ...projects];
@@ -24,18 +26,18 @@ const policyIn = (html) => html.match(/Content-Security-Policy" content="([^"]*)
 // The policy of a page: with a service address, that one origin may be asked, and no other.
 const policyFor = (html) => (addressIn(html) ? policy.replace("img-src 'self';", `img-src 'self'; connect-src ${new URL(addressIn(html)).origin};`) : policy);
 // The same bar as on my other projects, so a change here belongs there too.
-const menu = ['/', '/', '/about.html', '/recipes-details.html', '/recipes/', '/swarm-503-details.html', BOARD, '/swarm-503/'].map((address) => origin + address);
+const menu = ['/', '/', '/about.html', '/recipes-details.html', RECIPES, '/swarm-503-details.html', BOARD, GAME].map((address) => new URL(address, origin).href);
 const menuNames = ['Angelo Romualdo', 'Home', 'About'];
 const menuLists = { Recipes: ['Project details', 'Open recipes'], 'Swarm 503': ['Project details', 'Leaderboards', 'Play'] };
 const source = 'https://github.com/amoraide/amoraide.github.io';
 const shared = ['/', '/about.html', ...projects];
 const links = {
-  '/': [...menu, 'https://www.linkedin.com/in/angeloromualdo', 'https://github.com/amoraide', `${origin}/swarm-503/`, `${origin}/recipes/`, source],
+  '/': [...menu, 'https://www.linkedin.com/in/angeloromualdo', 'https://github.com/amoraide', GAME, RECIPES, source],
   '/about.html': [...menu, source],
   '/404.html': [...menu, `${origin}/`],
-  '/recipes-details.html': [...menu, `${origin}/recipes/`, 'https://github.com/amoraide/recipes', source],
-  '/swarm-503-details.html': [...menu, `${origin}/swarm-503/`, origin + BOARD, 'https://github.com/amoraide/swarm-503', source],
-  [BOARD]: [...menu, `${origin}/swarm-503/`, source],
+  '/recipes-details.html': [...menu, RECIPES, 'https://github.com/amoraide/recipes', source],
+  '/swarm-503-details.html': [...menu, GAME, origin + BOARD, 'https://github.com/amoraide/swarm-503', source],
+  [BOARD]: [...menu, GAME, source],
 };
 
 let dir, temporary, browser, files;
@@ -149,7 +151,10 @@ test('outside links open one safe new tab and leave the page alone', async (t) =
     const { context, page } = await open(t, url);
     let reloads = 0;
     page.on('framenavigated', () => { reloads += 1; });
-    const outside = await page.locator('a[href^="http"]').all();
+    // My other projects have their own addresses, but open in the same tab like the rest of the menu.
+    const mine = page.locator(`a[href="${RECIPES}"], a[href="${GAME}"]`);
+    assert.deepEqual(await mine.evaluateAll((all) => all.filter((one) => one.target)), [], `a project opens in a new tab on ${url}`);
+    const outside = await page.locator(`a[href^="http"]:not([href="${RECIPES}"], [href="${GAME}"])`).all();
     assert.ok(outside.length > 0, `no outside links on ${url}`);
     for (const link of outside) {
       const before = context.pages().length;

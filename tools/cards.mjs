@@ -28,7 +28,7 @@ await page.setContent(recipes);
 await page.screenshot({ path: path.join(repo, 'recipes.png') });
 
 // The live game, with many bugs and every weapon.
-await page.goto('https://amoraide.github.io/swarm-503/?stress=500');
+await page.goto('https://game.amoraide.dev/?stress=500');
 await page.waitForFunction(() => document.getElementById('status').style.display === 'none', null, { timeout: 60000 });
 await page.waitForTimeout(3000);
 // The corners hold the clock and the pause button, so take the middle of a larger window.
