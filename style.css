@@ -112,5 +112,26 @@
 
 section > p { padding-top: 1.25rem; }
 
+/* The lists of leaderboard.js: one or two to a row, so names have room. Room for five scores is kept while they load, and the
+   titles of a row share their height, so the lists start level. */
+.leaderboard { container-type: inline-size; margin-top: 1.5rem; }
+.boards { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+.board { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0.75rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: calc(2 * var(--radius)); }
+.board h2 { font: 600 1.0625rem / 1.6 var(--sans); }
+.joining { margin-top: 1.5rem; }
+.scores { min-height: 10rem; }
+.scores ol { padding-left: 1.25rem; list-style: decimal; }
+.scores li { min-height: 2rem; padding-left: 0.25rem; }
+.scores li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
+.row { display: flex; justify-content: space-between; gap: 0.75rem; }
+/* A very long name stops after two lines. */
+.player { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; overflow: hidden; overflow-wrap: anywhere; }
+.score { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.leaderboard:not([data-state="loading"], [data-state="ready"]) :is(.boards, .joining) { display: none; }
+@container (min-width: 30rem) { .boards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* The picture on a page about a project. */
+.shot { display: block; width: min(40rem, 100%); height: auto; margin-top: 1.5rem; border: 1px solid var(--line); border-radius: calc(2 * var(--radius)); }
+
 .links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .links a, .home { display: inline-block; padding: 0.6rem 0; }

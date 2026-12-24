@@ -10,25 +10,32 @@ import { chromium } from 'playwright';
 import { siteFiles, stage, version } from './stage.mjs';
 
 const origin = 'https://amoraide.github.io';
-const pages = ['/', '/about.html', '/404.html'];
+const BOARD = '/swarm-503-leaderboards.html';
+const projects = ['/recipes-details.html', '/swarm-503-details.html', BOARD];
+const pages = ['/', '/about.html', '/404.html', ...projects];
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'";
+// A made-up address for the game service. Its answers are written below, so nothing is really asked.
+const SERVICE = 'https://scores.example';
+const cors = { 'access-control-allow-origin': origin };
+const noScores = { best_time: [], most_kills: [], lifetime_kills: [], best_player: [] };
+const addressIn = (html) => html.match(/data-service="([^"]*)"/)?.[1];
+const policyIn = (html) => html.match(/Content-Security-Policy" content="([^"]*)"/)?.[1] ?? '';
+// The policy of a page: with a service address, that one origin may be asked, and no other.
+const policyFor = (html) => (addressIn(html) ? policy.replace("img-src 'self';", `img-src 'self'; connect-src ${new URL(addressIn(html)).origin};`) : policy);
 // The same bar as on my other projects, so a change here belongs there too.
-const menu = ['/', '/about.html', '/recipes/', '/swarm-503/'].map((address) => origin + address);
-const menuNames = ['Angelo Romualdo', 'About', 'Recipes', 'Game'];
+const menu = ['/', '/', '/about.html', '/recipes-details.html', '/recipes/', '/swarm-503-details.html', BOARD, '/swarm-503/'].map((address) => origin + address);
+const menuNames = ['Angelo Romualdo', 'Home', 'About'];
+const menuLists = { Recipes: ['Project details', 'Open recipes'], 'Swarm 503': ['Project details', 'Leaderboards', 'Play'] };
 const source = 'https://github.com/amoraide/amoraide.github.io';
-const shared = ['/', '/about.html'];
+const shared = ['/', '/about.html', ...projects];
 const links = {
-  '/': [
-    ...menu,
-    'https://www.linkedin.com/in/angeloromualdo',
-    'https://github.com/amoraide',
-    'https://amoraide.github.io/swarm-503/',
-    'https://amoraide.github.io/recipes/',
-    source,
-  ],
+  '/': [...menu, 'https://www.linkedin.com/in/angeloromualdo', 'https://github.com/amoraide', `${origin}/swarm-503/`, `${origin}/recipes/`, source],
   '/about.html': [...menu, source],
   '/404.html': [...menu, `${origin}/`],
+  '/recipes-details.html': [...menu, `${origin}/recipes/`, 'https://github.com/amoraide/recipes', source],
+  '/swarm-503-details.html': [...menu, `${origin}/swarm-503/`, origin + BOARD, 'https://github.com/amoraide/swarm-503', source],
+  [BOARD]: [...menu, `${origin}/swarm-503/`, source],
 };
 
 let dir, temporary, browser, files;
@@ -54,12 +61,16 @@ after(async () => {
 });
 
 // Serves the files at the real address, so https rules apply and no local server is needed.
-async function open(t, url, { html, ...options } = {}) {
+async function open(t, url, { html, service, ...options } = {}) {
   const context = await browser.newContext(options);
   t.after(() => context.close());
   const problems = [];
+  // Once the site has its real service address, checks still never ask that service.
+  const live = addressIn(files.get(BOARD).toString());
   await context.route('**/*', async (route) => {
     const { origin: from, pathname } = new URL(route.request().url());
+    if (service && from === SERVICE) return service(route);
+    if (live && from === new URL(live).origin) return route.fulfill({ headers: cors, json: noScores });
     if (from !== origin) {
       if (!route.request().isNavigationRequest()) problems.push(`outside request: ${route.request().url()}`);
       return route.fulfill({ contentType: 'text/html', body: '<title>outside</title>' });
@@ -103,7 +114,7 @@ test('pages load with no errors, missing files or outside requests', async (t) =
 test('pages ask for the current style and script', () => {
   for (const [name, body] of files) {
     if (!name.endsWith('.html')) continue;
-    const scripts = body.includes('/bugs.js') ? ['/theme.js', '/bugs.js'] : ['/theme.js'];
+    const scripts = ['/theme.js', ...['/bugs.js', '/leaderboard.js'].filter((file) => body.includes(file))];
     for (const file of ['/design-system.css', '/style.css', ...scripts]) {
       const wanted = `"${file}?v=${version(files.get(file))}"`;
       assert.ok(body.includes(wanted), `${name} may use an old ${file}`);
@@ -155,12 +166,51 @@ test('the menu moves between pages, marks the current one and keeps the theme', 
   const { page } = await open(t, '/', { colorScheme: 'light' });
   await choose(page, 'Dark');
   const dark = await background(page);
-  assert.deepEqual(await page.getByRole('navigation').getByRole('link').allInnerTexts(), menuNames, 'the menu has other names');
-  for (const [name, url] of [['About', '/about.html'], ['Angelo Romualdo', '/']]) {
-    await page.getByRole('navigation').getByRole('link', { name }).click();
+  const nav = page.getByRole('navigation');
+  assert.deepEqual(await nav.getByRole('link').allInnerTexts(), menuNames, 'the menu has other names');
+  for (const [name, url, inProject] of [['About', '/about.html'], ['Project details', '/recipes-details.html', 'Recipes'], ['Leaderboards', BOARD, 'Swarm 503'], ['Project details', '/swarm-503-details.html', 'Swarm 503'], ['Home', '/']]) {
+    if (inProject) await nav.getByRole('button', { name: 'Projects' }).click();
+    await (inProject ? nav.getByRole('list', { name: inProject }) : nav).getByRole('link', { name, exact: true }).click();
     await page.waitForURL(origin + url);
-    assert.deepEqual(await page.locator('[aria-current="page"]').allInnerTexts(), [name], `wrong page marked on ${url}`);
+    assert.deepEqual(await page.locator('[aria-current="page"]').evaluateAll((all) => all.map((one) => one.textContent)), [name], `wrong page marked on ${url}`);
+    assert.equal(await page.locator('button[aria-current="true"]').count(), inProject ? 1 : 0, `Projects is marked wrongly on ${url}`);
     assert.equal(await background(page), dark, `the theme is lost on ${url}`);
+  }
+});
+
+test('the list of projects opens, closes and fits', async (t) => {
+  for (const [width, height, size] of [[320, 640, 'Normal'], [320, 640, 'Extra large'], [390, 844, 'Normal'], [390, 844, 'Extra large'], [844, 390, 'Normal'], [1280, 800, 'Normal']]) {
+    const where = `at ${width} by ${height} with ${size} text`;
+    const { page } = await open(t, BOARD, { viewport: { width, height } });
+    await choose(page, size);
+    const button = page.getByRole('button', { name: 'Projects' });
+    const list = page.locator('#menu');
+    assert.ok(await list.isHidden(), `the projects are open from the start ${where}`);
+    await button.press('Enter');
+    assert.ok(await list.isVisible(), `the projects do not open ${where}`);
+    assert.deepEqual(await list.getByRole('list').evaluateAll((all) => Object.fromEntries(all.map((one) => [document.getElementById(one.getAttribute('aria-labelledby')).textContent, [...one.querySelectorAll('a')].map((a) => a.textContent)]))), menuLists);
+    await list.evaluate((one) => Promise.all(one.getAnimations().map((moving) => moving.finished)));
+    const [above, panel] = [await button.boundingBox(), await list.boundingBox()];
+    assert.ok(panel.y >= above.y + above.height, `the projects cover their button ${where}`);
+    assert.ok(panel.x >= 0 && panel.x + panel.width <= width && panel.y + panel.height <= height, `the projects leave the screen ${where}`);
+    for (const link of await list.getByRole('link').all()) assert.ok((await link.boundingBox()).height >= 44, `a project link is hard to tap ${where}`);
+    await page.keyboard.press('Tab');
+    assert.ok(await list.getByRole('link').first().evaluate((one) => one === document.activeElement), `Tab does not go into the projects ${where}`);
+    await page.keyboard.press('Escape');
+    assert.ok(await list.isHidden(), `Escape does not close the projects ${where}`);
+    assert.ok(await button.evaluate((one) => one === document.activeElement), `the keyboard focus is lost ${where}`);
+    await button.click();
+    await page.getByRole('button', { name: 'Settings' }).click();
+    assert.ok(await list.isHidden(), `the projects stay open behind the settings ${where}`);
+  }
+});
+
+test('the bar is one row on phones', async (t) => {
+  for (const [width, size] of [[320, 'Normal'], [390, 'Normal'], [390, 'Large']]) {
+    const { page } = await open(t, '/', { viewport: { width, height: 800 } });
+    await choose(page, size);
+    const tops = await page.locator('header nav > :is(a, button)').evaluateAll((all) => all.filter((one) => one.checkVisibility()).map((one) => Math.round(one.getBoundingClientRect().bottom)));
+    assert.ok(Math.max(...tops) - Math.min(...tops) < 20, `the bar needs two rows at ${width} with ${size} text`);
   }
 });
 
@@ -172,7 +222,7 @@ test('the content policy blocks injected scripts', async (t) => {
     await page.waitForLoadState('networkidle');
     assert.equal(await page.evaluate(() => window.hacked), undefined, `injected script ran on ${url}`);
     const content = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
-    assert.equal(content, policy, `policy changed on ${url}`);
+    assert.equal(content, policyFor(source), `policy changed on ${url}`);
   }
 });
 
@@ -185,9 +235,13 @@ test('pages are accessible in light and dark, on phone and desktop', async (t) =
         await page.getByRole('button', { name: 'Settings' }).click();
         await page.getByRole('radio', { name: 'Extra large' }).check();
         await page.evaluate(axe.source);
-        const { violations } = await page.evaluate(() => window.axe.run());
-        const found = violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`);
-        assert.deepEqual(found, [], `accessibility problems on ${url} (${colorScheme}, ${width}px)`);
+        for (const panel of ['Settings', 'Projects']) {
+          if (panel === 'Projects') await page.getByRole('button', { name: panel }).press('Enter');
+          await page.evaluate(() => Promise.all(document.querySelector('#menu').getAnimations().map((moving) => moving.finished)));
+          const { violations } = await page.evaluate(() => window.axe.run());
+          const found = violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`);
+          assert.deepEqual(found, [], `accessibility problems on ${url} with ${panel} open (${colorScheme}, ${width}px)`);
+        }
       }
     }
   }
@@ -433,5 +487,175 @@ test('dark pages print as dark text on white, without buttons', async (t) => {
 test('the page works without JavaScript', async (t) => {
   const { page } = await open(t, '/', { javaScriptEnabled: false });
   assert.equal(await page.getByRole('heading', { level: 1 }).innerText(), 'Angelo Romualdo');
-  assert.equal(await page.locator('button').count(), 0, 'a button that does nothing is shown');
+  assert.deepEqual(await page.locator('button').allInnerTexts(), ['Projects'], 'a button that does nothing is shown');
+  await page.getByRole('button', { name: 'Projects' }).click();
+  await page.getByRole('link', { name: 'Leaderboards' }).click();
+  await page.waitForURL(origin + BOARD);
+  assert.ok(await page.getByText('need JavaScript').isVisible(), 'the leaderboards do not say why they are empty');
+});
+
+// The leaderboards page with the given service address, and a policy to match. An empty address is the page before going live.
+function boardPage(address) {
+  const html = files.get(BOARD).toString();
+  const blank = html.replace(/data-service="[^"]*"/, 'data-service=""').replace(/ connect-src [^;"]*;/, '');
+  return address ? blank.replace('data-service=""', `data-service="${address}"`).replace("img-src 'self';", `img-src 'self'; connect-src ${address};`) : blank;
+}
+
+// Opens the leaderboards page as it will be when live, with a service that answers as given.
+async function openScores(t, answer, options) {
+  const asked = [];
+  const service = (route) => {
+    asked.push(route.request().url());
+    return typeof answer === 'function' ? answer(route) : route.fulfill({ headers: cors, json: answer });
+  };
+  const opened = await open(t, BOARD, { html: boardPage(SERVICE), service, ...options });
+  return { ...opened, asked, board: opened.page.locator('#leaderboard') };
+}
+
+const settled = (page) => page.locator('#leaderboard:is([data-state="ready"], [data-state="unavailable"])').waitFor({ timeout: 10000 });
+const scores = {
+  best_time: [{ username: 'ada', value: 3600 }, { username: 'grace', value: 754 }, { username: 'alan', value: 59 }, { username: 'edsger', value: 5 }, { username: 'barbara', value: 0 }],
+  most_kills: [{ username: 'ada', value: 9000 }],
+  lifetime_kills: [{ username: 'ada', value: 1234567 }],
+  best_player: [{ username: 'ada', value: 427 }],
+};
+
+test('the leaderboard address and the security policy agree', () => {
+  const problem = (html) => {
+    const address = addressIn(html);
+    const allowed = policyIn(html).split(';').map((part) => part.trim()).filter((part) => part.startsWith('connect-src'));
+    if (address === undefined) return 'there is no setting for the address';
+    if (!address) return allowed.length ? 'there is a connect-src but no address' : null;
+    if (!URL.canParse(address) || new URL(address).protocol !== 'https:') return 'the address is not an https address';
+    const wanted = `connect-src ${new URL(address).origin}`;
+    return allowed.length === 1 && allowed[0] === wanted ? null : `the policy needs exactly: ${wanted}`;
+  };
+  assert.equal(problem(files.get(BOARD).toString()), null, 'the address and connect-src disagree');
+  // The check itself, on pages that are right and wrong.
+  const page = (address, connect) => `<meta http-equiv="Content-Security-Policy" content="default-src 'none';${connect}"><section data-service="${address}">`;
+  assert.equal(problem(page('', '')), null);
+  assert.equal(problem(page('https://a.example/api', ' connect-src https://a.example;')), null);
+  for (const [address, connect] of [['https://a.example', ''], ['', ' connect-src https://a.example;'], ['https://a.example', ' connect-src https://b.example;'], ['https://a.example', ' connect-src https://a.example https://b.example;'], ['https://a.example', ' connect-src *;'], ['http://a.example', ' connect-src http://a.example;']]) {
+    assert.ok(problem(page(address, connect)), `${address || 'no address'} with "${connect}" passes`);
+  }
+});
+
+test('the leaderboards say they are not open, and ask nothing, without an address', async (t) => {
+  const { page, problems } = await open(t, BOARD, { html: boardPage('') });
+  await page.waitForLoadState('networkidle');
+  assert.ok(await page.getByText('not open yet').isVisible(), 'nothing says that the leaderboards are not open');
+  assert.equal(await page.locator('.board').first().isVisible(), false, 'empty lists are shown without an address');
+  assert.deepEqual(problems, [], 'something was asked for without an address');
+});
+
+test('the leaderboard shows four lists, asked for once', async (t) => {
+  for (const width of [390, 1280]) {
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    const spy = async (route) => {
+      await held;
+      return route.fulfill({ headers: cors, json: scores });
+    };
+    const { page, board, asked, problems } = await openScores(t, spy, { viewport: { width, height: 800 } });
+    await board.getByText('Loading scores').waitFor();
+    const end = () => page.locator('footer').evaluate((one) => one.getBoundingClientRect().top + scrollY);
+    const loading = await end();
+    release();
+    await settled(page);
+    assert.equal(await end(), loading, `the page jumps when the scores arrive at ${width}px`);
+    assert.deepEqual(await board.getByRole('heading', { level: 2 }).allInnerTexts(), ['Best time', 'Most bugs squashed in one round', 'Most bugs squashed ever', 'Best player']);
+    const lists = await board.locator('ol').evaluateAll((all) => all.map((list) => [...list.children].map((row) => [...row.firstChild.children].map((part) => part.textContent).join(' '))));
+    assert.deepEqual(lists, [['ada 1:00:00', 'grace 12:34', 'alan 0:59', 'edsger 0:05', 'barbara 0:00'], ['ada 9,000'], ['ada 1,234,567'], ['ada 7:07']]);
+    assert.ok(await board.getByText('average time per round').isVisible(), 'the best player is not explained');
+    assert.deepEqual(asked, [`${SERVICE}/leaderboard`], 'the service was not asked exactly once');
+    assert.deepEqual(problems, []);
+  }
+});
+
+test('the leaderboard is asked without cookies or passwords', async (t) => {
+  const { context, page } = await openScores(t, scores);
+  await context.addInitScript(() => {
+    const real = window.fetch;
+    window.fetch = (address, options) => {
+      window.sent = options.credentials;
+      return real(address, options);
+    };
+  });
+  await page.reload();
+  await settled(page);
+  assert.equal(await page.evaluate(() => window.sent), 'omit');
+});
+
+test('an empty leaderboard list says so', async (t) => {
+  const { page, board } = await openScores(t, { ...noScores, most_kills: scores.most_kills });
+  await settled(page);
+  assert.equal(await board.getByText('No scores yet.').count(), 3);
+  assert.equal(await board.getByRole('listitem').count(), 1);
+});
+
+test('the leaderboard says so when there are no scores to be had', async (t) => {
+  const status = (code) => (route) => route.fulfill({ status: code, headers: cors, json: scores });
+  const cases = {
+    'a 503': status(503),
+    'a 429': status(429),
+    'no connection': (route) => route.abort(),
+    'no answer': () => {},
+    'a web page': (route) => route.fulfill({ headers: cors, contentType: 'text/html', body: '<h1>Oops</h1>' }),
+    nothing: null,
+    'a missing list': { ...scores, best_player: undefined },
+    'a list that is not a list': { ...scores, best_player: 'ada' },
+    'six scores': { ...scores, best_player: Array(6).fill(scores.best_player[0]) },
+    'an entry with no name': { ...scores, best_player: [{ value: 1 }] },
+    'a score in words': { ...scores, best_player: [{ username: 'ada', value: '427' }] },
+    'part of a second': { ...scores, best_player: [{ username: 'ada', value: 4.5 }] },
+    'an empty entry': { ...scores, best_player: [null] },
+  };
+  for (const [what, answer] of Object.entries(cases)) {
+    const { page, board, problems } = await openScores(t, answer);
+    await settled(page);
+    assert.ok(await board.getByText('not available right now').isVisible(), `nothing is said after ${what}`);
+    assert.equal(await board.getByRole('listitem').count(), 0, `names are shown after ${what}`);
+    assert.equal(await board.getByRole('heading', { level: 2 }).count(), 0, `empty lists are shown after ${what}`);
+    assert.ok(await page.getByRole('link', { name: 'Play Swarm 503' }).isVisible(), `the page breaks after ${what}`);
+    assert.deepEqual(problems.filter((problem) => problem.startsWith('page error')), [], `the script throws after ${what}`);
+  }
+});
+
+test('names on the leaderboard are only text, and fit', async (t) => {
+  const attack = '<img src=x onerror="window.hacked = true">';
+  const long = 'W'.repeat(400);
+  const answer = { ...scores, best_time: [{ username: attack, value: 90 }, { username: long, value: 360000 }], lifetime_kills: [{ username: long, value: 987654321 }] };
+  const { page, board } = await openScores(t, answer, { viewport: { width: 320, height: 640 } });
+  await settled(page);
+  assert.equal(await board.locator('.player').first().textContent(), attack, 'a name is not shown as text');
+  assert.equal(await board.locator('img').count(), 0, 'a name became part of the page');
+  assert.equal(await page.evaluate(() => window.hacked), undefined);
+  for (const size of ['Normal', 'Extra large']) {
+    await choose(page, size);
+    const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.ok(extra <= 0, `a long name makes the page ${extra}px too wide with ${size} text`);
+    const spilled = await board.locator('.score').evaluateAll((all) => all.filter((score) => score.getBoundingClientRect().right > score.closest('.board').getBoundingClientRect().right).length);
+    assert.equal(spilled, 0, `a score leaves its list with ${size} text`);
+    const lines = await board.locator('.player').nth(1).evaluate((one) => one.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(one).lineHeight));
+    assert.ok(lines < 2.5, `a long name takes ${Math.round(lines)} lines`);
+  }
+});
+
+test('the leaderboard is accessible in light and dark, on phone and desktop', async (t) => {
+  const down = (route) => route.fulfill({ status: 503, headers: cors, body: '' });
+  for (const [state, answer] of Object.entries({ filled: scores, empty: noScores, unavailable: down })) {
+    for (const colorScheme of ['light', 'dark']) {
+      for (const width of [320, 1280]) {
+        const { page } = await openScores(t, answer, { colorScheme, viewport: { width, height: 800 } });
+        await settled(page);
+        await page.getByRole('button', { name: 'Settings' }).click();
+        await page.getByRole('radio', { name: 'Extra large' }).check();
+        await page.getByRole('group', { name: 'Contrast' }).getByRole('radio', { name: 'More' }).check();
+        await page.evaluate(axe.source);
+        const { violations } = await page.evaluate(() => window.axe.run());
+        const found = violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`);
+        assert.deepEqual(found, [], `accessibility problems, ${state} (${colorScheme}, ${width}px)`);
+      }
+    }
+  }
 });

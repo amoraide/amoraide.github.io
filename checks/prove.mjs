@@ -40,6 +40,13 @@ const bugs = 'the bugs wander, run from a mouse and stay faint behind words';
 const tap = 'a tap scares the bugs';
 const clear = 'more contrast sends the bugs away';
 const noScript = 'the page works without JavaScript';
+const agree = 'the leaderboard address and the security policy agree';
+const unset = 'the leaderboards say they are not open, and ask nothing, without an address';
+const list = 'the list of projects opens, closes and fits';
+const row = 'the bar is one row on phones';
+const BOARD = 'swarm-503-leaderboards.html';
+const names = 'names on the leaderboard are only text, and fit';
+const noScores = 'the leaderboard says so when there are no scores to be had';
 
 // The shared styles change from outside this repo, so their breaks match names, not exact colors or sizes.
 // [what is broken, check that must catch it, words its message must contain, the break]
@@ -63,7 +70,14 @@ const breaks = [
   ['an About link opens in the same tab', tabs, 'Timeout', swap('about.html', ' target="_blank"', '')],
   ['the menu marks the wrong page', menu, 'wrong page marked', swap('about.html', '<a href="/about.html" aria-current="page">', '<a href="/about.html">')],
   ['a page forgets the theme', menu, 'the theme is lost', swap('about.html', /.*theme\.js.*\n/, '')],
-  ['a menu link has another name', menu, 'the menu has other names', swap('index.html', '>Game<', '>Play<')],
+  ['a menu link has another name', menu, 'the menu has other names', swap('index.html', '>Home<', '>Start<')],
+  ['a project page does not mark Projects', menu, 'Projects is marked wrongly', swap('recipes-details.html', ' aria-current="true"', '')],
+  ['the projects do not open', list, 'do not open', swap(BOARD, 'popovertarget="menu"', '')],
+  ['Escape does not close the projects', list, 'Escape does not close', swap(BOARD, ' popover>', ' popover="manual">')],
+  ['the projects cover their button', list, 'cover their button', swap('design-system.css', /inset: calc\([^;]*\) var\(--side\)/, 'inset: 0 var(--side)')],
+  ['the projects cover the second row', list, 'cover their button at 320 by 640 with Extra large', swap('design-system.css', '[data-text-size="extra-large"] .menu', '[data-text-size="x"] .menu')],
+  ['the project links are small', list, 'hard to tap', swap('design-system.css', /(\.menu a \{[^}]*min-height: )[^;]+/, '$11rem')],
+  ['the bar is too full for a phone', row, 'needs two rows', append('design-system.css', 'header nav > a { padding-inline: 2rem !important; }')],
   ['the bar scrolls away', stays, 'wrong place at 390', swap('design-system.css', 'position: sticky', 'position: static')],
   ['the bar stays on a short screen', stays, 'wrong place at 844', swap('design-system.css', '@media (min-height: 30em)', '@media all')],
   ['two rows of links stay', stays, 'wrong place at 320', swap('design-system.css', '[data-text-size="extra-large"] header', '[data-text-size="x"] header')],
@@ -109,6 +123,12 @@ const breaks = [
   ['another tab is ignored', elsewhere, 'Timeout', swap('theme.js', "addEventListener('storage', refresh);", '')],
   ['dark pages print pale text', print, 'text is pale', swap('design-system.css', '@media print', '@media speech')],
   ['a dead button shows without JavaScript', noScript, 'does nothing is shown', swap('index.html', '<header>', '<header><button>Dark mode</button>')],
+  ['the address is set but the policy is not', agree, 'connect-src disagree', swap(BOARD, /data-service="[^"]*"/, 'data-service="https://other.example"')],
+  ['the leaderboards look broken before they open', unset, 'not open', swap('leaderboard.js', 'The leaderboards are not open yet.', '')],
+  ['empty lists show before the leaderboards open', unset, 'empty lists are shown', swap('style.css', '.leaderboard:not([data-state="loading"]', '.x:not([data-state="loading"]')],
+  ['a name is read as HTML', names, 'not shown as text', swap('leaderboard.js', 'player.textContent = username', 'player.innerHTML = username')],
+  ['half an answer is shown', noScores, 'after six scores', swap('leaderboard.js', 'LISTS.every', 'LISTS.some')],
+  ['the leaderboard waits for ever', noScores, 'Timeout', swap('leaderboard.js', ', signal: AbortSignal.timeout(PATIENCE)', '')],
 ];
 
 async function run(dir, check) {

@@ -171,7 +171,7 @@ header nav {
   flex-wrap: wrap;
 }
 
-header nav a {
+header nav > :is(a, button) {
   display: flex;
   align-items: center;
   min-height: var(--bar);
@@ -182,11 +182,37 @@ header nav a {
   white-space: nowrap;
 }
 
-header nav a:hover {
+/* Opens the list of projects. The browser does the opening, so it also works without JavaScript. */
+header nav > button {
+  gap: 0.4rem;
+  border-width: 0 0 3px;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+header nav > button::after {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-top: -0.2rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+header nav > button:has(+ :popover-open)::after {
+  margin-top: 0.2rem;
+  transform: rotate(225deg);
+}
+
+header nav > :is(a, button):hover,
+header nav > button:has(+ :popover-open) {
   color: var(--ink);
 }
 
-header nav a[aria-current] {
+header nav > [aria-current] {
   border-color: var(--accent);
   color: var(--ink);
 }
@@ -207,8 +233,23 @@ header nav .name[aria-current] {
     display: none;
   }
 
-  header nav a {
+  header nav > :is(a, button) {
     padding-inline: 0.55rem;
+  }
+}
+
+@media (max-width: 25em) {
+  /* The menu opens under the second row. */
+  [data-text-size="extra-large"] .menu {
+    top: calc(env(safe-area-inset-top) + 2 * var(--bar) + 0.5rem);
+    max-height: calc(100dvh - env(safe-area-inset-top) - 2 * var(--bar) - 1rem);
+  }
+}
+
+/* No room for my name on the smallest phones, or with large text. Home leads to the same place. */
+@media (max-width: 25em) {
+  [data-text-size="large"] header .name {
+    display: none;
   }
 }
 
@@ -217,7 +258,11 @@ header nav .name[aria-current] {
     gap: 0.2rem;
   }
 
-  header nav a {
+  header nav .name {
+    display: none;
+  }
+
+  header nav > :is(a, button) {
     padding-inline: 0.25rem;
   }
 }
@@ -324,8 +369,9 @@ a:hover {
   width: 1.25rem;
 }
 
-/* The panel that theme.js opens under the Settings button, level with the edge of the page. */
-.settings {
+/* The panels under the bar, level with the edge of the page: Settings, which theme.js adds, and the list of projects. */
+.settings,
+.menu {
   position: fixed;
   inset: calc(env(safe-area-inset-top) + var(--bar) + 0.5rem) var(--side) auto auto;
   width: min(19rem, calc(100% - 2.5rem));
@@ -342,11 +388,82 @@ a:hover {
   box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.2);
 }
 
-/* Older browsers cannot open the panel and would always show it. */
+/* Each project with its pages. Side by side where there is room. */
+.menu {
+  padding: 1rem 0.5rem 0.5rem;
+  font: 500 1rem / 1.3 var(--sans);
+}
+
+.menu p {
+  padding-inline: calc(0.75rem + 3px) 0.75rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.menu ul + p {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0.25rem 0.75rem;
+  border-left: 3px solid transparent;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.menu a:hover {
+  background: var(--surface);
+}
+
+.menu a:focus-visible {
+  outline-offset: -2px;
+}
+
+.menu a[aria-current] {
+  border-color: var(--accent);
+}
+
+@media (min-width: 40em) {
+  .menu {
+    width: 28rem;
+  }
+
+  .menu:popover-open {
+    display: grid;
+    grid-template: auto 1fr / 1fr 1fr;
+    grid-auto-flow: column;
+  }
+
+  .menu ul + p {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/* Older browsers cannot open the panels. They show the projects under the links, and leave Settings out. */
 @supports not selector(:popover-open) {
   .theme,
-  .settings {
+  .settings,
+  header nav > button {
     display: none;
+  }
+
+  header {
+    position: static;
+  }
+
+  .menu {
+    position: static;
+    flex: 1 0 100%;
+    max-height: none;
+    border: 0;
+    box-shadow: none;
   }
 }
 
@@ -434,11 +551,22 @@ footer {
     transform: scale(0.95);
   }
 
+  :root:not([data-motion="less"]) .menu:popover-open {
+    animation: drop 0.18s ease-out;
+  }
+
   /* A choice on the page cannot switch the fade off, so it takes no time instead. */
   :root[data-motion="less"]::view-transition-group(*),
   :root[data-motion="less"]::view-transition-old(*),
   :root[data-motion="less"]::view-transition-new(*) {
     animation: none;
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
   }
 }
 

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-moves>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Swarm 503 - Angelo Romualdo</title>
+  <meta name="description" content="How Swarm 503 plays and how it is made: an endless arcade game where you are a server.">
+  <link rel="canonical" href="https://amoraide.github.io/swarm-503-details.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Swarm 503">
+  <meta property="og:description" content="How Swarm 503 plays and how it is made: an endless arcade game where you are a server.">
+  <meta property="og:url" content="https://amoraide.github.io/swarm-503-details.html">
+  <meta property="og:image" content="https://amoraide.github.io/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Angelo Romualdo. Backend services, cloud infrastructure and tools for other engineers.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/design-system.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main">
+      <a class="name" href="/">Angelo<span> Romualdo</span></a>
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <button type="button" popovertarget="menu" aria-current="true">Projects</button>
+      <div class="menu" id="menu" popover>
+        <p id="menu-recipes">Recipes</p>
+        <ul aria-labelledby="menu-recipes">
+          <li><a href="/recipes-details.html">Project details</a></li>
+          <li><a href="/recipes/">Open recipes</a></li>
+        </ul>
+        <p id="menu-swarm-503">Swarm 503</p>
+        <ul aria-labelledby="menu-swarm-503">
+          <li><a href="/swarm-503-details.html" aria-current="page">Project details</a></li>
+          <li><a href="/swarm-503-leaderboards.html">Leaderboards</a></li>
+          <li><a href="/swarm-503/">Play</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Swarm 503</h1>
+    <p class="intro">An endless arcade game I made. You are a server, and the bugs keep coming.</p>
+    <ul class="links">
+      <li><a href="/swarm-503/">Play</a></li>
+      <li><a href="/swarm-503-leaderboards.html">Leaderboards</a></li>
+      <li><a href="https://github.com/amoraide/swarm-503" target="_blank" rel="noopener">Source</a></li>
+    </ul>
+    <img class="shot" src="/swarm-503.png" width="640" height="320" alt="The server in the middle of the screen, with bugs closing in from all sides.">
+
+    <section>
+      <h2>How it plays</h2>
+      <p>Drag to move, or use the arrow keys. Your weapons fire on their own.</p>
+      <p>Every few seconds you pick one of three power-ups. Weapons evolve as they level up, and the bugs get faster, tougher and meaner to match. There is no end, so your score is how long you last.</p>
+    </section>
+
+    <section>
+      <h2>How it’s made</h2>
+      <p>It’s built in Unity and runs right in the browser, on phones and desktops. There is nothing to install.</p>
+      <p>You don’t need an account to play. Signing in only saves your scores.</p>
+    </section>
+
+    <section>
+      <h2>Your data</h2>
+      <p>If you don’t sign in, your scores stay in your browser.</p>
+      <p>If you do, I save your totals and best rounds, and whether you want to be on the leaderboard. They are stored with your account number, not your name. I also keep a random number and the time for each round, for 30 days, so that no round counts twice.</p>
+      <p>Your username shows on the leaderboard only if you say yes, and you can leave from the game’s menu whenever you like. Delete your profile and your scores are erased too, usually within a minute.</p>
+      <p>There are no ads and no tracking. Your network address is only used to stop floods of requests, and I don’t save it. Cloudflare carries the traffic to my server.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Made with AI. <a href="https://github.com/amoraide/amoraide.github.io" target="_blank" rel="noopener">See the source</a>.</p>
+  </footer>
+</body>
+</html>

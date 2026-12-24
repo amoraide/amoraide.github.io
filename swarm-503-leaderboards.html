@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-moves>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Swarm 503 leaderboards - Angelo Romualdo</title>
+  <meta name="description" content="The best Swarm 503 players: longest rounds and most bugs squashed.">
+  <link rel="canonical" href="https://amoraide.github.io/swarm-503-leaderboards.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Swarm 503 leaderboards">
+  <meta property="og:description" content="The best Swarm 503 players: longest rounds and most bugs squashed.">
+  <meta property="og:url" content="https://amoraide.github.io/swarm-503-leaderboards.html">
+  <meta property="og:image" content="https://amoraide.github.io/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Angelo Romualdo. Backend services, cloud infrastructure and tools for other engineers.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/design-system.css">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/theme.js"></script>
+  <script src="/leaderboard.js" defer></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Main">
+      <a class="name" href="/">Angelo<span> Romualdo</span></a>
+      <a href="/">Home</a>
+      <a href="/about.html">About</a>
+      <button type="button" popovertarget="menu" aria-current="true">Projects</button>
+      <div class="menu" id="menu" popover>
+        <p id="menu-recipes">Recipes</p>
+        <ul aria-labelledby="menu-recipes">
+          <li><a href="/recipes-details.html">Project details</a></li>
+          <li><a href="/recipes/">Open recipes</a></li>
+        </ul>
+        <p id="menu-swarm-503">Swarm 503</p>
+        <ul aria-labelledby="menu-swarm-503">
+          <li><a href="/swarm-503-details.html">Project details</a></li>
+          <li><a href="/swarm-503-leaderboards.html" aria-current="page">Leaderboards</a></li>
+          <li><a href="/swarm-503/">Play</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Leaderboards</h1>
+    <p class="intro">The best Swarm 503 players: who lasted longest, and who squashed the most bugs.</p>
+    <div id="leaderboard" class="leaderboard" data-service="">
+      <p class="muted" role="status">The scores need JavaScript to load.</p>
+      <div class="boards">
+        <div class="board">
+          <div>
+            <h2>Best time</h2>
+          </div>
+          <div class="scores"><ol data-list="best_time"></ol></div>
+        </div>
+        <div class="board">
+          <div>
+            <h2>Most bugs squashed in one round</h2>
+          </div>
+          <div class="scores"><ol data-list="most_kills"></ol></div>
+        </div>
+        <div class="board">
+          <div>
+            <h2>Most bugs squashed ever</h2>
+          </div>
+          <div class="scores"><ol data-list="lifetime_kills"></ol></div>
+        </div>
+        <div class="board">
+          <div>
+            <h2>Best player</h2>
+            <p class="muted">Best average time per round.</p>
+          </div>
+          <div class="scores"><ol data-list="best_player"></ol></div>
+        </div>
+      </div>
+      <p class="joining">Want to be on here? Sign in from the game, finish a round, and say yes when it asks.</p>
+    </div>
+    <p><a class="home" href="/swarm-503/">Play Swarm 503</a></p>
+  </main>
+
+  <footer>
+    <p>Made with AI. <a href="https://github.com/amoraide/amoraide.github.io" target="_blank" rel="noopener">See the source</a>.</p>
+  </footer>
+</body>
+</html>
