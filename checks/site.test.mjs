@@ -34,19 +34,17 @@ const NOBODY = { signedIn: false };
 const ADA = { signedIn: true, id: '1', username: 'ada', role: 'user' };
 // Where the account link leads before anyone is signed in: back to this page afterwards.
 const signInFrom = (url) => `${AUTH}/?${new URLSearchParams({ return: origin + url })}`;
-// The same bar as on my other projects, so a change here belongs there too.
-const menu = ['/', '/', '/about.html', '/recipes-details.html', RECIPES, '/swarm-503-details.html', BOARD, GAME].map((address) => new URL(address, origin).href);
-const menuNames = ['Angelo Romualdo', 'Home', 'About'];
-const menuLists = { Recipes: ['Project details', 'Open recipes'], 'Swarm 503': ['Project details', 'Leaderboards', 'Play'] };
+// The same bar as on my other projects. nav.html and footer.html come from the design system, which checks their links.
+const sharedPart = (name) => readFile(path.join(repo, name), 'utf8');
+const [sharedBar, sharedFooter] = [await sharedPart('nav.html'), await sharedPart('footer.html')];
+const linksIn = (html) => [...html.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/g)].map(([, address, name]) => ({ address, name: name.replace(/<[^>]*>/g, '') }));
+const menu = linksIn(sharedBar).map(({ address }) => address);
+const menuNames = linksIn(sharedBar.split('<button')[0]).map(({ name }) => name);
+const menuLists = Object.fromEntries([...sharedBar.matchAll(/<p id="menu-[^>]*>(.*?)<\/p>\s*(<ul[\s\S]*?<\/ul>)/g)].map(([, title, list]) => [title, linksIn(list).map(({ name }) => name)]));
 const source = 'https://github.com/amoraide/amoraide.github.io';
 const shared = ['/', '/about.html', ...projects];
 // The same footer on all my projects, then the support address and this site's line.
-const footerLinks = [
-  `${origin}/`, `${origin}/about.html`,
-  `${origin}/recipes-details.html`, RECIPES, `${RECIPES}groceries.html`, 'https://github.com/amoraide/recipes',
-  `${origin}/swarm-503-details.html`, origin + BOARD, GAME, 'https://github.com/amoraide/swarm-503',
-  `${AUTH}/`, `${AUTH}/privacy`,
-];
+const footerLinks = linksIn(sharedFooter).map(({ address }) => address).filter((address) => address.startsWith('https:'));
 // The one link in footer.html that is not a web page: it writes to the support address.
 function supportLink(footer) {
   const found = [...footer.matchAll(/href="([^"]*)">([^<]*)</g)].filter(([, address]) => !address.startsWith('https:'));
