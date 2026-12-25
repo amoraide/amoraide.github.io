@@ -61,7 +61,8 @@ const links = {
   '/404.html': [`${origin}/`],
   '/recipes-details.html': [RECIPES, 'https://github.com/amoraide/recipes'],
   '/swarm-503-details.html': [GAME, origin + BOARD, 'https://github.com/amoraide/swarm-503'],
-  [BOARD]: [GAME],
+  // Names on the leaderboard are chosen by players, so the page says how to report one.
+  [BOARD]: ['mailto:support@amoraide.dev', GAME],
 };
 
 let dir, temporary, browser, files;

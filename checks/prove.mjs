@@ -72,6 +72,7 @@ const breaks = [
   ['the preview picture has the wrong size', preview, 'wrong size', (dir) => writeFile(path.join(dir, 'preview.png'), Buffer.alloc(24))],
   ['a link uses http', links, 'unexpected links', swap('index.html', 'https://github.com/amoraide"', 'http://github.com/amoraide"')],
   ['the 404 page leads nowhere', links, 'unexpected links on /404.html', swap('404.html', 'class="home" href="/"', 'class="home" href="/404.html"')],
+  ['the leaderboards do not say how to report a name', links, 'unexpected links on /swarm-503-leaderboards.html', swap(BOARD, /.*Report it to.*\n/, '')],
   ['a new tab can control the page', tabs, 'can control this page', swap('index.html', 'rel="noopener"', 'rel="opener"')],
   ['a link opens in the same tab', tabs, 'Timeout', swap('index.html', ' target="_blank"', '')],
   ['the About page links elsewhere', links, 'unexpected links on /about.html', swap('about.html', '</main>', '<a href="/old.html">Old</a></main>')],
