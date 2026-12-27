@@ -6,7 +6,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 export const repo = path.resolve(import.meta.dirname, '..');
-export const siteFiles = ['index.html', 'about.html', '404.html', 'recipes-details.html', 'swarm-503-details.html', 'swarm-503-leaderboards.html', 'design-system.css', 'style.css', 'theme.js', 'account.js', 'bugs.js', 'leaderboard.js', 'favicon.svg', 'preview.png', 'swarm-503.png', 'recipes.png'];
+export const siteFiles = ['index.html', 'about.html', '404.html', 'recipes-details.html', 'swarm-503-details.html', 'swarm-503-leaderboards.html', 'design-system.css', 'style.css', 'theme.js', 'account.js', 'bugs.js', 'leaderboard.js', 'favicon.svg', 'preview.png', 'swarm-503.png', 'recipes.png', 'life-in-the-uk.png'];
 
 export const version = (body) => createHash('sha256').update(body).digest('hex').slice(0, 8);
 
