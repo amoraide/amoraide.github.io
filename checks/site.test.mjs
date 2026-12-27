@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import axe from 'axe-core';
 import { chromium } from 'playwright';
+import { linksIn, menuIn } from './shared.mjs';
 import { repo, siteFiles, stage, version } from './stage.mjs';
 import { GAP, unfinished } from './publish.mjs';
 import { ownLine, withFooter } from '../tools/footer.mjs';
@@ -35,19 +36,16 @@ const NOBODY = { signedIn: false };
 const ADA = { signedIn: true, id: '1', username: 'ada', role: 'user' };
 // Where the account link leads before anyone is signed in: back to this page afterwards.
 const signInFrom = (url) => `${AUTH}/?${new URLSearchParams({ return: origin + url })}`;
-// The same bar as on my other projects, so a change here belongs there too.
-const menu = ['/', '/', '/about.html', '/recipes-details.html', RECIPES, '/swarm-503-details.html', BOARD, GAME, STUDY].map((address) => new URL(address, origin).href);
-const menuNames = ['Angelo Romualdo', 'Home', 'About'];
-const menuLists = { Recipes: ['Project details', 'Open recipes'], 'Swarm 503': ['Project details', 'Leaderboards', 'Play'], 'Life in the UK': ['Open study page'] };
+// The same bar and footer as on my other projects. nav.html and footer.html come from the design system, which checks their links.
+const sharedPart = (name) => readFile(path.join(repo, name), 'utf8');
+const [sharedBar, sharedFooter] = [await sharedPart('nav.html'), await sharedPart('footer.html')];
+const menu = linksIn(sharedBar).map(({ href }) => href);
+const menuNames = linksIn(sharedBar.split('<button')[0]).map(({ label }) => label);
+const menuLists = Object.fromEntries(menuIn(sharedBar).map(({ label, links }) => [label, links.map((link) => link.label)]));
 const source = 'https://github.com/amoraide/amoraide.github.io';
 const shared = ['/', '/about.html', ...projects];
 // The same footer on all my projects, then the support address and this site's line.
-const footerLinks = [
-  `${origin}/`, `${origin}/about.html`,
-  `${origin}/recipes-details.html`, RECIPES, `${RECIPES}groceries.html`, 'https://github.com/amoraide/recipes',
-  `${origin}/swarm-503-details.html`, origin + BOARD, GAME, 'https://github.com/amoraide/swarm-503',
-  `${AUTH}/`, `${AUTH}/privacy`,
-];
+const footerLinks = linksIn(sharedFooter).map(({ href }) => href).filter((href) => href.startsWith('https:'));
 // The one link in footer.html that is not a web page: it writes to the support address.
 function supportLink(footer) {
   const found = [...footer.matchAll(/href="([^"]*)">([^<]*)</g)].filter(([, address]) => !address.startsWith('https:'));
@@ -350,9 +348,9 @@ test('npm run footer puts a changed footer into a page', () => {
   assert.throws(() => withFooter('<main></main>', ''), /no <footer>/);
 });
 
-test('the footer has two columns on a phone, four on a desktop, and links easy to tap', async (t) => {
+test('the footer has two columns on a phone, one per group on a desktop, and links easy to tap', async (t) => {
   for (const url of pages) {
-    for (const [width, columns] of [[320, 2], [390, 2], [1280, 4]]) {
+    for (const [width, columns] of [[320, 2], [390, 2], [1280, 5]]) {
       const { page } = await open(t, url, { viewport: { width, height: 800 } });
       const nav = page.getByRole('navigation', { name: 'Footer' });
       const lefts = await nav.locator(':scope > div').evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().left)));

@@ -51,10 +51,17 @@ const textName = 'a name from sign-in is only text, and someone without one is a
 const signOutFails = 'a failed sign out says so';
 const panelFits = 'the account panel is accessible and fits';
 const footer = 'every page ends with the shared footer and one line of this site';
-const columns = 'the footer has two columns on a phone, four on a desktop, and links easy to tap';
+const columns = 'the footer has two columns on a phone, one per group on a desktop, and links easy to tap';
 const cookie = 'choices are kept in one cookie for all my projects';
 const names = 'names on the leaderboard are only text, and fit';
 const noScores = 'the leaderboard says so when there are no scores to be had';
+// These are in shared.test.mjs: the files my other projects load.
+const sharedRight = 'the published shared files are the right ones';
+const sharedNew = 'an old page gets the new bar and footer: recipes.amoraide.dev on a phone';
+const sharedInUse = 'a bar in use is never swapped, and is once it is free';
+const sharedSame = 'the same bar is left alone';
+const inShared = new Set([sharedRight, sharedNew, sharedInUse, sharedSame]);
+const BAR = 'shared/bar.js';
 
 // The shared styles change from outside this repo, so their breaks match names, not exact colors or sizes.
 // [what is broken, check that must catch it, words its message must contain, the break]
@@ -152,18 +159,29 @@ const breaks = [
   ['a footer differs from footer.html', footer, '/about.html has another footer', swap('about.html', '>Groceries<', '>Shopping<')],
   ['a page has no footer', footer, '/404.html has another footer', swap('404.html', /<footer>[\s\S]*<\/footer>/, '')],
   ['the support address is hidden', links, 'address is not shown', swap('index.html', /(Write to <a [^>]*>)[^<]*/, '$1us')],
-  ['the footer keeps two columns', columns, 'other columns', swap('design-system.css', 'repeat(4, minmax(0, 1fr))', 'repeat(2, minmax(0, 1fr))')],
+  ['the footer keeps two columns', columns, 'other columns', swap('design-system.css', 'repeat(5, minmax(0, 1fr))', 'repeat(2, minmax(0, 1fr))')],
   ['the footer links are small', columns, 'hard to tap', swap('design-system.css', /(footer a \{[^}]*min-height: )[^;]+/, '$11rem')],
   ['the cookie stays on this address', cookie, 'the cookie is wrong', swap('theme.js', 'Domain=${SITE}; ', '')],
   ['the cookie is stored before a choice', cookie, 'before anyone chooses', append('theme.js', "writeCookie({ theme: 'dark' });")],
   ['a visit does not renew the cookie', cookie, 'does not renew', swap('theme.js', 'if (saved) writeCookie(saved);', '')],
+  ['the shared bar is missing', files, 'unexpected published files', remove(BAR)],
+  ['the shared links are an old copy', sharedRight, 'other links', swap('shared/links.json', 'Open recipes', 'Recipes')],
+  ['a shared link leads elsewhere', sharedRight, 'leads outside my sites', swap('shared/links.json', 'https://game.amoraide.dev/', 'javascript:alert(1)')],
+  ['the shared bar is cut off', sharedRight, 'not a script', swap(BAR, /\}\)\(\);\s*$/, '')],
+  ['the shared bar is an old copy', sharedRight, 'does not hold nav.html', swap(BAR, 'Open Life in the UK', 'Study')],
+  ['the shared bar changes nothing', sharedNew, 'Timeout', swap(BAR, 'old[0].replaceWith(...newer);', '')],
+  ['the shared bar forgets the current page', sharedNew, 'AssertionError', swap(BAR, 'moveMarks(old, newer);', '')],
+  ['the shared bar interrupts the game', sharedInUse, 'while the game is on', swap(BAR, "document.documentElement.hasAttribute('data-bar-hold')", 'false')],
+  ['the shared bar closes an open list', sharedInUse, 'while the projects are open', swap(BAR, 'old.some(isInUse)', 'false')],
+  ['the shared bar never tries again', sharedInUse, 'Timeout', swap(BAR, 'setTimeout(update, RETRY)', 'void 0')],
+  ['the shared bar swaps the same bar', sharedSame, 'the same bar was swapped', swap(BAR, 'seen(old) === seen(newer)', 'false')],
   ['the cookie is never removed', cookie, 'stays when everything is normal', swap('theme.js', 'value ? YEAR : 0', 'YEAR')],
 ];
 
 async function run(dir, check) {
   const child = spawn(
     process.execPath,
-    ['--test', '--test-reporter=tap', `--test-name-pattern=^${check}$`, path.join(repo, 'checks/site.test.mjs')],
+    ['--test', '--test-reporter=tap', `--test-name-pattern=^${check}$`, path.join(repo, inShared.has(check) ? 'checks/shared.test.mjs' : 'checks/site.test.mjs')],
     { env: { ...process.env, SITE_DIR: dir } },
   );
   let output = '';

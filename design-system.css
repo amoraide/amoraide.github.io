@@ -554,12 +554,13 @@ a:hover {
 
 @media (min-width: 40em) {
   .menu {
-    width: 28rem;
+    width: max-content;
+    max-width: calc(100% - 2 * var(--side));
   }
 
   .menu:popover-open {
     display: grid;
-    grid-template: auto 1fr / 1fr 1fr;
+    grid-template-rows: auto 1fr;
     grid-auto-flow: column;
   }
 
@@ -667,7 +668,13 @@ footer nav {
 
 @media (min-width: 40em) {
   footer nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 52em) {
+  footer nav {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
