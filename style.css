@@ -115,7 +115,8 @@ section > p { padding-top: 1.25rem; }
 /* The lists of leaderboard.js: one or two to a row, so names have room. Room for five scores is kept while they load, and the
    titles of a row share their height, so the lists start level. */
 .leaderboard { container-type: inline-size; margin-top: 1.5rem; }
-.boards { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+/* minmax(0, 1fr): a list is never wider than the column, even when a long name at large text would make it wider. */
+.boards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-top: 1.5rem; }
 .board { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0.75rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: calc(2 * var(--radius)); }
 .board h2 { font: 600 1.0625rem / 1.6 var(--sans); }
 .joining { margin-top: 1.5rem; }
