@@ -31,6 +31,8 @@
   // that account.js works with, which is in the panel once someone is signed in.
   function reportLink(username) {
     const account = document.querySelector('header .account[href], .account-panel a[href]');
+    // Scores without a Report link beat no scores at all.
+    if (!account) return '';
     const link = make('a', 'report muted', 'Report');
     link.href = `${new URL('/report', account.href)}?name=${encodeURIComponent(username)}`;
     link.setAttribute('aria-label', `Report the name ${username}`);
