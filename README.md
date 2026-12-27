@@ -9,7 +9,7 @@ My personal site, at https://amoraide.dev: a home page, an about page, and a pag
 - `npm run cards` redraws the two project pictures on the home page. The game picture comes from the published game.
 - `npm run prove` breaks copies of the site on purpose and confirms that the checks notice.
 
-A push to `master` publishes the site if both pass. After changing a file in `checks/`, `package.json` or `package-lock.json`, update its hash in `.github/workflows/pages.yml` (`shasum -a 256 <file>`).
+Changes reach `master` through a pull request whose `check` job passes. A push to `master` publishes the site if both pass. After changing a file in `checks/`, `package.json` or `package-lock.json`, update its hash in `.github/workflows/pages.yml` (`shasum -a 256 <file>`).
 
 ## Sign-in and the footer
 
