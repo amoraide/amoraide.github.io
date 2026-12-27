@@ -24,9 +24,9 @@ jobs:
       - name: The checks are the reviewed ones
         run: |
           shasum -a 256 -c <<'EOF'
-          e69f7189fb88f02150f790e4a53b1e7dbfd1e7fcc8ab346f64aec82b8692f18f  checks/site.test.mjs
+          4bde664af3b259b574806fb62937d18cefb2298022422f3e7b8c9945b50f9879  checks/site.test.mjs
           54e6c0575a56d3712e3220022060b3b689eec7fb839e4c59f130f3cd35cfd513  checks/prove.mjs
-          577e4a19ac1930de1464f6496c9b7e88498c40f427b28029997a96c1e74aa414  checks/stage.mjs
+          3d71f96999bca963953f5c1271ca1b60cf66a9a43ed2f9536cbbe8beb77572bd  checks/stage.mjs
           73ff9db6a7493eeaf51bcd495c7ebe9b601ddee3c4c71dd8b4aeb9fd61aba2ca  checks/publish.mjs
           b060d2a6df4df216c7409c46bc30f449e338bf01e0c790b43cb9d97dc2949ddc  tools/footer.mjs
           f7fe24720b73ca5e4b516e45eb245163079f1f562b912be406cdfe34013896b0  package.json

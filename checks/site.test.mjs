@@ -15,6 +15,7 @@ const origin = 'https://amoraide.dev';
 const RECIPES = 'https://recipes.amoraide.dev/';
 const GAME = 'https://game.amoraide.dev/';
 const BOARD = '/swarm-503-leaderboards.html';
+const STUDY = '/life-in-the-uk/';
 const projects = ['/recipes-details.html', '/swarm-503-details.html', BOARD];
 const pages = ['/', '/about.html', '/404.html', ...projects];
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -35,9 +36,9 @@ const ADA = { signedIn: true, id: '1', username: 'ada', role: 'user' };
 // Where the account link leads before anyone is signed in: back to this page afterwards.
 const signInFrom = (url) => `${AUTH}/?${new URLSearchParams({ return: origin + url })}`;
 // The same bar as on my other projects, so a change here belongs there too.
-const menu = ['/', '/', '/about.html', '/recipes-details.html', RECIPES, '/swarm-503-details.html', BOARD, GAME].map((address) => new URL(address, origin).href);
+const menu = ['/', '/', '/about.html', '/recipes-details.html', RECIPES, '/swarm-503-details.html', BOARD, GAME, STUDY].map((address) => new URL(address, origin).href);
 const menuNames = ['Angelo Romualdo', 'Home', 'About'];
-const menuLists = { Recipes: ['Project details', 'Open recipes'], 'Swarm 503': ['Project details', 'Leaderboards', 'Play'] };
+const menuLists = { Recipes: ['Project details', 'Open recipes'], 'Swarm 503': ['Project details', 'Leaderboards', 'Play'], 'Life in the UK': ['Open study page'] };
 const source = 'https://github.com/amoraide/amoraide.github.io';
 const shared = ['/', '/about.html', ...projects];
 // The same footer on all my projects, then the support address and this site's line.
@@ -56,7 +57,7 @@ function supportLink(footer) {
 }
 // What each page links to itself, between the bar and the footer.
 const links = {
-  '/': ['https://www.linkedin.com/in/angeloromualdo', 'https://github.com/amoraide', GAME, RECIPES],
+  '/': ['https://www.linkedin.com/in/angeloromualdo', 'https://github.com/amoraide', GAME, RECIPES, origin + STUDY],
   '/about.html': [],
   '/404.html': [`${origin}/`],
   '/recipes-details.html': [RECIPES, 'https://github.com/amoraide/recipes'],
