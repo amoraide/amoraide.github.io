@@ -36,6 +36,10 @@ The account link in the bar asks `https://auth.amoraide.dev` who is signed in, w
 
 `checks/publish.mjs` stops the publishing if the footer says `[SUPPORT ADDRESS NOT FILLED IN]` where the support address belongs.
 
+## Reporting a name
+
+Each name on the leaderboards has a Report link to sign-in's `/report?name=…`, except your own. That page files nothing until a button there is pressed. Without an account, the page gives the support address.
+
 ## The leaderboard's address
 
 It is in two places in `swarm-503-leaderboards.html`, and `npm test` fails if they disagree: `data-service` on the `leaderboard` element, and `connect-src` in the `Content-Security-Policy` line, after sign-in's. Empty the first and take its address out of the second to say that the leaderboards are not open. The tests never ask the real service, which must answer with `Access-Control-Allow-Origin: https://amoraide.dev`.

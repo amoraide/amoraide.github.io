@@ -756,7 +756,7 @@ test('the leaderboard shows four lists, asked for once', async (t) => {
     await settled(page);
     assert.equal(await end(), loading, `the page jumps when the scores arrive at ${width}px`);
     assert.deepEqual(await board.getByRole('heading', { level: 2 }).allInnerTexts(), ['Best time', 'Most bugs squashed in one round', 'Most bugs squashed ever', 'Best player']);
-    const lists = await board.locator('ol').evaluateAll((all) => all.map((list) => [...list.children].map((row) => [...row.firstChild.children].map((part) => part.textContent).join(' '))));
+    const lists = await board.locator('ol').evaluateAll((all) => all.map((list) => [...list.children].map((row) => [...row.querySelectorAll('.player, .score')].map((part) => part.textContent).join(' '))));
     assert.deepEqual(lists, [['ada 1:00:00', 'grace 12:34', 'alan 0:59', 'edsger 0:05', 'barbara 0:00'], ['ada 9,000'], ['ada 1,234,567'], ['ada 7:07']]);
     assert.ok(await board.getByText('average time per round').isVisible(), 'the best player is not explained');
     assert.deepEqual(asked, [`${SERVICE}/leaderboard`], 'the service was not asked exactly once');
@@ -810,6 +810,64 @@ test('the leaderboard says so when there are no scores to be had', async (t) => 
     assert.equal(await board.getByRole('heading', { level: 2 }).count(), 0, `empty lists are shown after ${what}`);
     assert.ok(await page.getByRole('link', { name: 'Play Swarm 503' }).isVisible(), `the page breaks after ${what}`);
     assert.deepEqual(problems.filter((problem) => problem.startsWith('page error')), [], `the script throws after ${what}`);
+  }
+});
+
+test('each name on the leaderboard can be reported, except your own', async (t) => {
+  // Not names that sign-in would accept: they show that nothing gets out of the address or the label.
+  const awkward = 'a b&c=d#e?f/g+"<é>';
+  const longest = 'W'.repeat(20);
+  const answer = { ...noScores, best_time: [{ username: awkward, value: 90 }, { username: 'ada', value: 60 }, { username: longest, value: 360000 }] };
+  for (const width of [320, 390, 1280]) {
+    const { page, board } = await openScores(t, answer, { viewport: { width, height: 800 } });
+    await settled(page);
+    const links = board.getByRole('link', { name: /^Report the name / });
+    assert.equal(await links.count(), 3, 'a name has no report link');
+    const first = board.getByRole('link', { name: `Report the name ${awkward}`, exact: true });
+    assert.equal(await first.textContent(), 'Report');
+    assert.equal(await first.getAttribute('href'), `${AUTH}/report?name=${encodeURIComponent(awkward)}`, 'the report address is wrong');
+    for (const size of ['Normal', 'Extra large']) {
+      await choose(page, size);
+      for (const link of await links.all()) {
+        const box = await link.boundingBox();
+        assert.ok(box.width >= 44 && box.height >= 44, `a report link is hard to tap at ${width}px with ${size} text`);
+        assert.ok(await link.evaluate((one) => one.getBoundingClientRect().right <= one.closest('.board').getBoundingClientRect().right), `a report link leaves its list at ${width}px with ${size} text`);
+      }
+      const cut = await board.locator('.player').evaluateAll((all) => all.filter((one) => one.scrollHeight > one.clientHeight + 1).length);
+      // Larger text on the smallest phone may cut off twenty of the widest letter, as it may any very long name.
+      if (size === 'Normal') assert.equal(cut, 0, `a name of 20 letters is cut off at ${width}px`);
+      const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.ok(extra <= 0, `the report links make the page ${extra}px too wide at ${width}px with ${size} text`);
+    }
+  }
+
+  // Signed in, whether that is known before or after the scores arrive, and signed out again.
+  for (const late of [false, true]) {
+    let person = ADA;
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    const account = async (route) => {
+      if (route.request().url().endsWith('/me')) {
+        if (late) await held;
+        return route.fulfill({ headers: fromSignIn, json: person });
+      }
+      person = NOBODY;
+      return route.fulfill({ status: 204, headers: fromSignIn });
+    };
+    const { page } = await open(t, BOARD, { html: boardPage(SERVICE), service: (route) => route.fulfill({ headers: cors, json: answer }), account });
+    const board = page.locator('#leaderboard');
+    await settled(page);
+    release();
+    await page.getByRole('button', { name: 'Account: ada' }).waitFor();
+    assert.equal(await board.getByRole('link', { name: 'Report the name ada', exact: true }).count(), 0, 'your own name can be reported');
+    assert.equal(await board.getByRole('link', { name: /^Report the name / }).count(), 2, 'another name has no report link');
+    const href = await board.getByRole('link', { name: `Report the name ${longest}` }).getAttribute('href');
+    assert.equal(href, `${AUTH}/report?name=${longest}`, 'the report address is wrong when signed in');
+    if (!late) continue;
+    await page.getByRole('button', { name: 'Account: ada' }).click();
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await page.getByRole('link', { name: 'Sign in' }).waitFor();
+    await board.getByRole('link', { name: 'Report the name ada', exact: true }).waitFor();
   }
 });
 
