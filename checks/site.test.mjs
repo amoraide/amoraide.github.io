@@ -16,7 +16,7 @@ const origin = 'https://amoraide.dev';
 const RECIPES = 'https://recipes.amoraide.dev/';
 const GAME = 'https://game.amoraide.dev/';
 const BOARD = '/swarm-503-leaderboards.html';
-const STUDY = '/life-in-the-uk/';
+const STUDY = 'https://lituk.amoraide.dev/';
 const projects = ['/recipes-details.html', '/swarm-503-details.html', BOARD];
 const pages = ['/', '/about.html', '/404.html', ...projects];
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -55,7 +55,7 @@ function supportLink(footer) {
 }
 // What each page links to itself, between the bar and the footer.
 const links = {
-  '/': ['https://www.linkedin.com/in/angeloromualdo', 'https://github.com/amoraide', GAME, RECIPES, origin + STUDY],
+  '/': ['https://www.linkedin.com/in/angeloromualdo', 'https://github.com/amoraide', GAME, RECIPES, STUDY],
   '/about.html': [],
   '/404.html': [`${origin}/`],
   '/recipes-details.html': [RECIPES, 'https://github.com/amoraide/recipes'],
