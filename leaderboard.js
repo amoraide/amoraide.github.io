@@ -27,10 +27,30 @@
     return made;
   };
 
+  // Sign-in's report page, which files nothing until a button there is pressed. Its address comes from the account link
+  // that account.js works with, which is in the panel once someone is signed in.
+  function reportLink(username) {
+    const account = document.querySelector('header .account[href], .account-panel a[href]');
+    // Scores without a Report link beat no scores at all.
+    if (!account) return '';
+    const link = make('a', 'report muted', 'Report');
+    link.href = `${new URL('/report', account.href)}?name=${encodeURIComponent(username)}`;
+    link.setAttribute('aria-label', `Report the name ${username}`);
+    link.dataset.name = username;
+    return link;
+  }
+
+  // Nobody reports their own name. account.js shows who is signed in, so nothing more is asked.
+  function markOwn() {
+    const own = document.querySelector('header .account-who strong')?.textContent;
+    for (const link of document.querySelectorAll('.report')) link.toggleAttribute('data-own', link.dataset.name === own);
+  }
+
   function row({ username, value }, format) {
     const player = make('bdi', 'player'); // bdi keeps a right-to-left name from reordering the score.
     player.textContent = username;
-    return make('li', '', make('span', 'row', player, make('span', 'score', format(value))));
+    const end = make('span', 'end', make('span', 'score', format(value)), reportLink(username));
+    return make('li', '', make('span', 'row', player, end));
   }
 
   function fill(section, answer) {
@@ -53,6 +73,7 @@
       const answer = await response.json();
       if (!isAnswer(answer)) throw new Error('the answer has the wrong shape');
       fill(section, answer);
+      markOwn();
       section.dataset.state = 'ready';
       status.textContent = 'The top five in each list.';
     } catch {
@@ -64,6 +85,9 @@
 
   const section = document.getElementById('leaderboard');
   const service = section?.dataset.service.replace(/\/+$/, '');
+  // The answer about who is signed in may come after the scores, and changes with signing in or out.
+  const header = document.querySelector('header');
+  if (service && header) new MutationObserver(markOwn).observe(header, { childList: true, subtree: true });
   if (service) show(section, service);
   else if (section) section.querySelector('[role="status"]').textContent = 'The leaderboards are not open yet.';
 }

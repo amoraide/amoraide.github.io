@@ -54,6 +54,7 @@ const footer = 'every page ends with the shared footer and one line of this site
 const columns = 'the footer has two columns on a phone, four on a desktop, and links easy to tap';
 const cookie = 'choices are kept in one cookie for all my projects';
 const names = 'names on the leaderboard are only text, and fit';
+const report = 'each name on the leaderboard can be reported, except your own';
 const noScores = 'the leaderboard says so when there are no scores to be had';
 
 // The shared styles change from outside this repo, so their breaks match names, not exact colors or sizes.
@@ -136,6 +137,11 @@ const breaks = [
   ['the leaderboards look broken before they open', unset, 'not open', swap('leaderboard.js', 'The leaderboards are not open yet.', '')],
   ['empty lists show before the leaderboards open', unset, 'empty lists are shown', swap('style.css', '.leaderboard:not([data-state="loading"]', '.x:not([data-state="loading"]')],
   ['a name is read as HTML', names, 'not shown as text', swap('leaderboard.js', 'player.textContent = username', 'player.innerHTML = username')],
+  ['names cannot be reported', report, 'has no report link', swap('leaderboard.js', ', reportLink(username)', '')],
+  ['a name is not encoded in the report address', report, 'address is wrong', swap('leaderboard.js', 'encodeURIComponent(username)', 'username')],
+  ['your own name can be reported', report, 'your own name', swap('leaderboard.js', 'link.dataset.name === own', 'false')],
+  ['the report links are small', report, 'hard to tap', swap('style.css', /(\.report \{[^}]*min-height: )[^;]+/, '$11rem')],
+  ['the report link squeezes a long name', report, 'is cut off', swap('style.css', '.player { flex: 1 1 auto;', '.player { flex: 1 1 4em;')],
   ['half an answer is shown', noScores, 'after six scores', swap('leaderboard.js', 'LISTS.every', 'LISTS.some')],
   ['the leaderboard waits for ever', noScores, 'Timeout', swap('leaderboard.js', ', signal: AbortSignal.timeout(PATIENCE)', '')],
   ['a page has no account link', links, 'unexpected links on /404.html', swap('404.html', /.*class="account".*\n/, '')],
