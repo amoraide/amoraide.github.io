@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "menu": [
+    {
+      "label": "Recipes",
+      "links": [
+        {
+          "label": "Project details",
+          "href": "https://amoraide.dev/recipes-details.html"
+        },
+        {
+          "label": "Open recipes",
+          "href": "https://recipes.amoraide.dev/"
+        }
+      ]
+    },
+    {
+      "label": "Swarm 503",
+      "links": [
+        {
+          "label": "Project details",
+          "href": "https://amoraide.dev/swarm-503-details.html"
+        },
+        {
+          "label": "Leaderboards",
+          "href": "https://amoraide.dev/swarm-503-leaderboards.html"
+        },
+        {
+          "label": "Play",
+          "href": "https://game.amoraide.dev/"
+        }
+      ]
+    },
+    {
+      "label": "Life in the UK",
+      "links": [
+        {
+          "label": "Open Life in the UK",
+          "href": "https://amoraide.dev/life-in-the-uk/"
+        }
+      ]
+    }
+  ]
+}

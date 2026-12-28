@@ -4,13 +4,24 @@
 import { createHash } from 'node:crypto';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { barProblems, linkProblems } from './shared.mjs';
 
 export const repo = path.resolve(import.meta.dirname, '..');
-export const siteFiles = ['index.html', 'about.html', '404.html', 'recipes-details.html', 'swarm-503-details.html', 'swarm-503-leaderboards.html', 'design-system.css', 'style.css', 'theme.js', 'account.js', 'bugs.js', 'leaderboard.js', 'favicon.svg', 'preview.png', 'swarm-503.png', 'recipes.png', 'life-in-the-uk.png'];
+// My other projects load these from amoraide.dev/shared, so publishing this site updates the bar on all of them.
+export const sharedFiles = ['shared/bar.js', 'shared/links.json'];
+export const siteFiles = ['index.html', 'about.html', '404.html', 'recipes-details.html', 'swarm-503-details.html', 'swarm-503-leaderboards.html', 'design-system.css', 'style.css', 'theme.js', 'account.js', 'bugs.js', 'leaderboard.js', 'favicon.svg', 'preview.png', 'swarm-503.png', 'recipes.png', 'life-in-the-uk.png', ...sharedFiles];
 
 export const version = (body) => createHash('sha256').update(body).digest('hex').slice(0, 8);
 
+/** Stops when a shared file is broken, because my other projects would get it at once. */
+async function checkShared() {
+  const [bar, links, nav, footer] = await Promise.all([...sharedFiles, 'nav.html', 'footer.html'].map((file) => readFile(path.join(repo, file), 'utf8')));
+  const found = [...barProblems(bar, nav, footer), ...linkProblems(links, nav)];
+  if (found.length) throw new Error(`Not publishing the shared files: ${found.join('. ')}`);
+}
+
 export async function stage(target) {
+  await checkShared();
   await rm(target, { recursive: true, force: true });
   await mkdir(target, { recursive: true });
   for (const file of siteFiles) await cp(path.join(repo, file), path.join(target, file));

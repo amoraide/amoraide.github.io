@@ -24,12 +24,14 @@ jobs:
       - name: The checks are the reviewed ones
         run: |
           shasum -a 256 -c <<'EOF'
-          18c8e3f11040d8cce183d260761bb58fb595ba042c341d58a6a9f664bd18e59d  checks/site.test.mjs
-          d48e87195297dc81718f3aca50c6c513ff36c8f2f2cac07af43d03e29043232a  checks/prove.mjs
-          3d71f96999bca963953f5c1271ca1b60cf66a9a43ed2f9536cbbe8beb77572bd  checks/stage.mjs
+          d575f92d43602f80eb04a9f70e41ec041360bad50dc6e7611b55a8a00b512fd3  checks/site.test.mjs
+          d24b9b387afc52c5e7c0794b39df2aefafbf89bb2d0a1414ff0c414d88bf70d8  checks/prove.mjs
+          c23998572b04407e72441baa5cccad843fb09898884d237260065fcff48fe9b3  checks/stage.mjs
+          541dba24791dfabaa2f55c3040885ed8bee5a33781c1f2c817f5f925d15404bb  checks/shared.mjs
+          a0af2c88128bbd15f770bc2a87b02df06eca20980a810658764df4b051d24f7e  checks/shared.test.mjs
           73ff9db6a7493eeaf51bcd495c7ebe9b601ddee3c4c71dd8b4aeb9fd61aba2ca  checks/publish.mjs
           b060d2a6df4df216c7409c46bc30f449e338bf01e0c790b43cb9d97dc2949ddc  tools/footer.mjs
-          f7fe24720b73ca5e4b516e45eb245163079f1f562b912be406cdfe34013896b0  package.json
+          30e9a714f3c39e367ecca302b34cabb31691d7b71b813f07d019554a59f9ba3b  package.json
           894a7544ba83907dfe48d81c39dad5468cf0a281933ae27ef5d9c4a3b199e7c3  package-lock.json
           EOF
 
