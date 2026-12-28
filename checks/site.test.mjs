@@ -17,7 +17,7 @@ const RECIPES = 'https://recipes.amoraide.dev/';
 const GAME = 'https://game.amoraide.dev/';
 const BOARD = '/swarm-503-leaderboards.html';
 const STUDY = 'https://lituk.amoraide.dev/';
-const projects = ['/recipes-details.html', '/swarm-503-details.html', BOARD];
+const projects = ['/recipes-details.html', '/life-in-the-uk-details.html', '/swarm-503-details.html', BOARD];
 const pages = ['/', '/about.html', '/404.html', ...projects];
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const AUTH = 'https://auth.amoraide.dev';
@@ -59,6 +59,7 @@ const links = {
   '/about.html': [],
   '/404.html': [`${origin}/`],
   '/recipes-details.html': [RECIPES, 'https://github.com/amoraide/recipes'],
+  '/life-in-the-uk-details.html': ['https://lituk.amoraide.dev/', 'https://github.com/amoraide/lituk'],
   '/swarm-503-details.html': [GAME, origin + BOARD, 'https://github.com/amoraide/swarm-503'],
   // Names on the leaderboard are chosen by players, so the page says how to report one.
   [BOARD]: ['mailto:support@amoraide.dev', GAME],

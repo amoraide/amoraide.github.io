@@ -35,6 +35,10 @@
       "label": "Life in the UK",
       "links": [
         {
+          "label": "Project details",
+          "href": "https://amoraide.dev/life-in-the-uk-details.html"
+        },
+        {
           "label": "Open Life in the UK",
           "href": "https://lituk.amoraide.dev/"
         }
