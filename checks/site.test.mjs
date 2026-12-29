@@ -872,6 +872,23 @@ test('each name on the leaderboard can be reported, except your own', async (t) 
   }
 });
 
+test('a name that wraps keeps room above its score, on phones', async (t) => {
+  const long = 'Bartholomew Maximilian Worthington III';
+  const answer = { ...noScores, best_time: [{ username: long, value: 754 }, { username: 'ada', value: 60 }] };
+  for (const width of [320, 375, 390, 430]) {
+    const { page, board } = await openScores(t, answer, { viewport: { width, height: 800 } });
+    await settled(page);
+    // The gap between a name and the score under it, for each name that wraps.
+    const gaps = await board.locator('.row').evaluateAll((rows) => rows.map((row) => {
+      const name = row.querySelector('.player').getBoundingClientRect();
+      const end = row.querySelector('.end').getBoundingClientRect();
+      return end.top >= name.bottom - 0.5 ? end.top - name.bottom : null;
+    }).filter((gap) => gap !== null));
+    assert.ok(gaps.length >= 1, `no name wrapped at ${width}px, so the check proves nothing`);
+    for (const gap of gaps) assert.ok(gap >= 4, `a score sits ${gap}px under its wrapped name at ${width}px`);
+  }
+});
+
 test('names on the leaderboard are only text, and fit', async (t) => {
   const attack = '<img src=x onerror="window.hacked = true">';
   const long = 'W'.repeat(400);
