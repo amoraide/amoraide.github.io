@@ -448,6 +448,13 @@ a:hover {
   }
 }
 
+/* From this width, the narrowest of recent iPhones, there is room for "Account" and a short name in full. */
+@media (min-width: 23.4375em) and (max-width: 30em) {
+  :root:not([data-text-size="large"], [data-text-size="extra-large"]) .account {
+    width: 4.75rem;
+  }
+}
+
 @media (max-width: 21em) {
   :root:is([data-text-size="large"], [data-text-size="extra-large"]) header:has(.account) {
     padding-inline: max(0.25rem, env(safe-area-inset-left)) max(0.25rem, env(safe-area-inset-right));

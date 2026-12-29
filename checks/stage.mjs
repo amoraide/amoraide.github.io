@@ -9,7 +9,7 @@ import { barProblems, linkProblems } from './shared.mjs';
 export const repo = path.resolve(import.meta.dirname, '..');
 // My other projects load these from amoraide.dev/shared, so publishing this site updates the bar on all of them.
 export const sharedFiles = ['shared/bar.js', 'shared/links.json'];
-export const siteFiles = ['index.html', 'about.html', '404.html', 'recipes-details.html', 'swarm-503-details.html', 'swarm-503-leaderboards.html', 'design-system.css', 'style.css', 'theme.js', 'account.js', 'bugs.js', 'leaderboard.js', 'favicon.svg', 'preview.png', 'swarm-503.png', 'recipes.png', 'life-in-the-uk.png', ...sharedFiles];
+export const siteFiles = ['index.html', 'about.html', '404.html', 'recipes-details.html', 'life-in-the-uk-details.html', 'swarm-503-details.html', 'swarm-503-leaderboards.html', 'design-system.css', 'style.css', 'theme.js', 'account.js', 'bugs.js', 'leaderboard.js', 'favicon.svg', 'preview.png', 'swarm-503.png', 'recipes.png', 'life-in-the-uk.png', ...sharedFiles];
 
 export const version = (body) => createHash('sha256').update(body).digest('hex').slice(0, 8);
 
