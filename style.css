@@ -126,6 +126,13 @@ section > p { padding-top: 1.25rem; }
 .scores li::marker { color: var(--muted); font-variant-numeric: tabular-nums; }
 /* A name too long to share a line has one to itself, and the score and Report link go under it. */
 .row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75rem; }
+/* On a phone every row stacks the same way: the name on top, the score and Report link under it, whatever their lengths. Wider lists are unchanged. */
+@container (max-width: 30rem) {
+  .row { flex-direction: column; align-items: stretch; row-gap: 0.25rem; }
+  .end { margin-left: 0; justify-content: space-between; }
+  /* Room for five stacked rows, so the page does not jump when the scores arrive. */
+  .scores { min-height: calc(5 * (1lh + 0.25rem + var(--tap))); }
+}
 /* A very long name stops after two lines. */
 .player { flex: 1 1 auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; overflow: hidden; overflow-wrap: anywhere; }
 .end { display: flex; align-items: baseline; gap: 0.75rem; margin-left: auto; }

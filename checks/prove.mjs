@@ -148,7 +148,7 @@ const breaks = [
   ['a name is not encoded in the report address', report, 'address is wrong', swap('leaderboard.js', 'encodeURIComponent(username)', 'username')],
   ['your own name can be reported', report, 'your own name', swap('leaderboard.js', 'link.dataset.name === own', 'false')],
   ['the report links are small', report, 'hard to tap', swap('style.css', /(\.report \{[^}]*min-height: )[^;]+/, '$11rem')],
-  ['the report link squeezes a long name', report, 'is cut off', swap('style.css', '.player { flex: 1 1 auto;', '.player { flex: 1 1 4em;')],
+  ['the report link squeezes a long name', report, 'is cut off', swap('style.css', 'flex-direction: column; align-items: stretch;', 'flex-wrap: nowrap;')],
   ['half an answer is shown', noScores, 'after six scores', swap('leaderboard.js', 'LISTS.every', 'LISTS.some')],
   ['the leaderboard waits for ever', noScores, 'Timeout', swap('leaderboard.js', ', signal: AbortSignal.timeout(PATIENCE)', '')],
   ['a page has no account link', links, 'unexpected links on /404.html', swap('404.html', /.*class="account".*\n/, '')],
