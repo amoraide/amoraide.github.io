@@ -889,6 +889,30 @@ test('a name that wraps keeps room above its score, on phones', async (t) => {
   }
 });
 
+test('every row on phones has its score in the same place, whatever the name', async (t) => {
+  // Short and long names, tiny and huge scores, in every list: on a phone each row must stack the same way.
+  const long = 'W'.repeat(20);
+  const answer = {
+    best_time: [{ username: 'a', value: 0 }, { username: 'ada', value: 60 }, { username: 'grace_hopper', value: 754 }, { username: long, value: 360000 }],
+    most_kills: [{ username: 'a', value: 1 }, { username: long, value: 987654321 }],
+    lifetime_kills: [{ username: 'grace_hopper', value: 1234567 }, { username: 'ada', value: 0 }],
+    best_player: [{ username: 'Bartholomew Maximilian Worthington III', value: 5 }, { username: 'a', value: 3600 }],
+  };
+  for (const width of [320, 375, 390, 430]) {
+    const { page, board } = await openScores(t, answer, { viewport: { width, height: 800 } });
+    await settled(page);
+    // Whether each name sits above its score (stacked), and the gap between them where it does.
+    const rows = await board.locator('.row').evaluateAll((all) => all.map((row) => {
+      const name = row.querySelector('.player').getBoundingClientRect();
+      const end = row.querySelector('.end').getBoundingClientRect();
+      return { stacked: end.top >= name.bottom - 0.5, gap: end.top - name.bottom };
+    }));
+    assert.equal(rows.length, 10, `expected every score row at ${width}px`);
+    assert.ok(rows.every((row) => row.stacked), `a row at ${width}px has its score beside its name`);
+    for (const row of rows) assert.ok(row.gap >= 4, `a score sits ${row.gap}px under its name at ${width}px`);
+  }
+});
+
 test('names on the leaderboard are only text, and fit', async (t) => {
   const attack = '<img src=x onerror="window.hacked = true">';
   const long = 'W'.repeat(400);
