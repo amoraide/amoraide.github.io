@@ -130,6 +130,8 @@ section > p { padding-top: 1.25rem; }
 @container (max-width: 30rem) {
   .row { flex-direction: column; align-items: stretch; row-gap: 0.25rem; }
   .end { margin-left: 0; justify-content: space-between; }
+  /* Room for five stacked rows, so the page does not jump when the scores arrive. */
+  .scores { min-height: calc(5 * (1lh + 0.25rem + var(--tap))); }
 }
 /* A very long name stops after two lines. */
 .player { flex: 1 1 auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; min-width: 0; overflow: hidden; overflow-wrap: anywhere; }
